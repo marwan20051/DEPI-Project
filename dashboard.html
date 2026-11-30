@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurora" data-kpi="tile"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedFlow AI Pharmacy</title>
+<style>
+:root{--teal:#20BFA9;--turq:#55D6C2;--navy:#123B50;--teal2:#126C70;--red:#e5484d;--orange:#f08c00;--green:#22a06b;
+--bg:#F1FAF8;--card:#fff;--text:#123B50;--muted:#5d7882;--line:#d3e5e2;--thbg:#E8F6F3;--hover:#E3F6F2;--soft:#DDF5F0;--soft-text:#0f6a6e;--shadow:0 4px 18px #123b5016;--link:#126C70;
+--ok-bg:#d9f4e5;--ok:#17814f;--warn-bg:#ffecce;--warn:#b86200;--crit-bg:#fddfe0;--crit:#c42b31;
+--side:linear-gradient(190deg,#0b2a3b,#126C70 140%);--side-text:#d8efec;--side-muted:#a9dcd6;--side-line:transparent;--nav-hover:#ffffff1f;--nav-on:linear-gradient(90deg,#20BFA9,#55D6C2);--nav-on-text:#04242b;
+--hero:linear-gradient(115deg,#0b2a3b 0%,#126C70 58%,#20BFA9 100%);--hero-text:#fff;--hero-sub:#cdfaf2;--hero-dot:#55D6C2;--btn:linear-gradient(90deg,#20BFA9,#55D6C2);--btn-text:#04242b;
+--login-bg:linear-gradient(135deg,#0b2a3b,#126C70 60%,#20BFA9);--head:#fff;--r:16px;--bf:none;--panel:#fff;
+--c1:#20BFA9;--c2:#126C70;--c3:#55D6C2;--k1:#20BFA9;--k2:#f08c00;--k3:#2f80c9;--k4:#55D6C2;--k5:#8b6cf0;color-scheme:light}
+[hidden]{display:none!important}.big h2{padding:28px 30px;font-size:27px}.big .v{font-size:36px}.big .card{padding:22px}.big th{font-size:14px;padding:12px 10px}.big td{font-size:15.5px;padding:13px 10px}.big .tools select,.big .btn{padding:11px 16px;font-size:15px}*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--bg) fixed}
+body:has(#app[hidden]){background:var(--login-bg) fixed}
+button,input,select{font:inherit;color:inherit}input,select{background:var(--card);border:1px solid var(--line)}
+#login{max-width:350px;margin:11vh auto;padding:30px;background:var(--panel);border-radius:20px;box-shadow:0 20px 60px #0006;text-align:center}
+#login img{width:88px;border-radius:20px;box-shadow:0 6px 18px #123b5040}#login h2{background:none;box-shadow:none;padding:0;color:var(--text);font-size:20px;margin:12px 0}#login h2::after{display:none}
+#login input{display:block;width:100%;margin:10px 0;padding:11px;border-radius:10px}
+.btn{background:var(--btn);color:var(--btn-text);border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700}.btn:hover{filter:brightness(.95)}
+.ghost{background:transparent;color:var(--soft-text);border:1px solid var(--c1);width:100%;margin-top:10px}.ghost:hover{background:var(--soft);filter:none}
+#lerr,.err{color:var(--red)}
+#app{display:flex;min-height:100vh}
+aside{width:236px;flex:none;padding:18px 12px;position:sticky;top:0;height:100vh;background:var(--side);color:var(--side-text);border-right:1px solid var(--side-line);backdrop-filter:var(--bf)}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px 20px}.brand img{width:46px;height:46px;border-radius:12px;box-shadow:0 0 0 2px #55D6C255}.brand b{font-size:18px;display:block;color:var(--text)}.brand small{color:var(--side-muted)}
+aside .brand b{color:inherit}:root[data-theme=clinic] aside .brand b{color:var(--text)}
+nav a{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:11px;color:var(--side-text);cursor:pointer;margin-bottom:3px}
+nav a:hover{background:var(--nav-hover)}nav a.on{background:var(--nav-on);color:var(--nav-on-text);font-weight:700}
+.main{flex:1;min-width:0}header{display:flex;gap:12px;align-items:center;padding:12px 24px;background:var(--head);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:var(--bf)}
+#date{color:var(--muted);font-weight:600}
+
+.kp{background:var(--card);transition:transform .15s}.kp:hover{transform:translateY(-2px)}
+.kh{display:flex;gap:12px;align-items:center}.ki{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);flex:none}
+.sp{width:100%;height:34px;display:block;margin-top:12px}.sp .f{fill:var(--ac);opacity:.16}.sp .l{fill:none;stroke:var(--ac);stroke-width:2;vector-effect:non-scaling-stroke}
+[data-kpi=stripe] .kp{border-left:5px solid var(--ac)}[data-kpi=stripe] .ki{display:none}
+[data-kpi=solid] .kp{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 58%,#000));color:#fff;border-color:transparent}[data-kpi=solid] .kp .k{color:#ffffffd0}[data-kpi=solid] .ki{background:#ffffff30;color:#fff}[data-kpi=solid] .sp .f{fill:#fff;opacity:.25}[data-kpi=solid] .sp .l{stroke:#fff}
+[data-kpi=strip] .grid{gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}[data-kpi=strip] .grid .card{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent}[data-kpi=strip] .kp:hover{transform:none;background:var(--hover)}
+.chart .gl{stroke:var(--line);stroke-dasharray:3 4}.chart text{font-size:12px}.chart .hv{fill:var(--text);opacity:0}.chart .hv:hover{opacity:.07}.chart .dot{fill:var(--card);stroke-width:2.5}
+.donut{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.dtrack{stroke:var(--thbg)}.dtot{font-size:20px;font-weight:800;fill:var(--text)}.dsub{font-size:9px;fill:var(--muted)}.leg div{display:flex;align-items:center;gap:8px;margin:6px 0}.leg i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+#bell{margin-left:auto;position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 9px;cursor:pointer;color:var(--text)}#bell:hover{background:var(--hover)}
+#cnt{position:absolute;top:-3px;right:-3px;width:10px;height:10px;box-sizing:content-box;background:var(--red);border:2px solid var(--card);border-radius:50%;padding:0;font-style:normal}
+.user{background:var(--soft);color:var(--soft-text);border-radius:20px;padding:6px 12px;font-weight:700}
+#panel{position:fixed;right:24px;top:58px;width:min(420px,92vw);max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px #0006;z-index:9;padding:8px}
+.al{padding:10px;border-bottom:1px solid var(--line)}.al:last-child{border:0}.al small{color:var(--muted);display:block}.al a,#view a{color:var(--link)}
+#filters{display:flex;flex-wrap:wrap;gap:8px;padding:16px 24px 0}#filters select,#filters input{padding:8px 10px;border-radius:9px}
+#view{padding:18px 24px 40px}
+h2{margin:0 0 16px;padding:20px 24px;border-radius:var(--r);color:var(--hero-text);font-size:22px;background:var(--hero);box-shadow:var(--shadow);position:relative;overflow:hidden}
+h2::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:var(--hero-dot);opacity:.28}
+h2 small.k{color:var(--hero-sub);font-weight:400;font-size:13px;margin-left:8px}
+h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}h3::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(var(--c3),var(--c2));flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:16px;overflow-x:auto;backdrop-filter:var(--bf)}
+.grid .card{--ac:var(--k1);margin:0;position:relative;overflow:hidden}
+.grid .card:nth-child(5n+2){--ac:var(--k2)}.grid .card:nth-child(5n+3){--ac:var(--k3)}.grid .card:nth-child(5n+4){--ac:var(--k4)}.grid .card:nth-child(5n+5){--ac:var(--k5)}
+.k{color:var(--muted);font-size:12.5px}.v{font-size:28px;font-weight:800;margin-top:4px}.v.na{color:var(--muted);font-size:19px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:16px;margin-bottom:16px}.two .card{margin:0}
+table{width:100%;border-collapse:collapse;min-width:420px}th{text-align:left;color:var(--muted);font-weight:700;font-size:12.5px;padding:8px;background:var(--thbg)}th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:hover{background:var(--hover)}tr[data-d]{cursor:pointer}
+.b{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700}.critical{background:var(--crit-bg);color:var(--crit)}.warning{background:var(--warn-bg);color:var(--warn)}.ok{background:var(--ok-bg);color:var(--ok)}.info{background:var(--soft);color:var(--soft-text)}
+.empty,.load{color:var(--muted);padding:18px;text-align:center}.chart{width:100%;height:auto;display:block}.chart text{fill:var(--muted)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.up{color:var(--green)}.dn{color:var(--red)}
+#ov{position:fixed;inset:0;background:#0008;z-index:20}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(800px,100vw);background:var(--bg);z-index:21;overflow:auto;padding:20px;box-shadow:-10px 0 40px #0006}
+#modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#000a;padding:12px}#modal>div{background:var(--card);border-radius:var(--r);width:min(660px,100%);max-height:94vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #0008}
+.btns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}.btn2{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}.btn:disabled{opacity:.5;cursor:not-allowed}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:12px 0}.dgrid>div{background:var(--thbg);border-radius:12px;padding:10px 12px}.dgrid b{display:block;font-size:16px}
+.r{text-align:right}.tot td{font-weight:800;font-size:15px;border-top:2px solid var(--text)}tr.sel{background:var(--ok-bg)}tr.rej td{opacity:.85}.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}.note.bad{background:var(--crit-bg);color:var(--crit)}.note.good{background:var(--ok-bg);color:var(--ok)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.tools select,.tools input{padding:8px 10px;border-radius:9px}tr[data-i]{cursor:pointer}
+#chatbtn{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;background:var(--btn);color:var(--btn-text);box-shadow:0 8px 24px #0005;z-index:15;display:grid;place-items:center}
+#chat{position:fixed;right:22px;bottom:90px;width:min(390px,calc(100vw - 24px));height:min(540px,72vh);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px #0006;z-index:16;display:flex;flex-direction:column;overflow:hidden}
+#chat .ch{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--hero);color:var(--hero-text)}#chat .ch button{background:none;border:0;color:inherit;font-size:24px;cursor:pointer;line-height:1}
+#chatlog{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}.cm{max-width:86%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.cm.bot{background:var(--soft);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px}.cm.me{background:var(--btn);color:var(--btn-text);align-self:flex-end;border-bottom-right-radius:4px}.cm.er{background:var(--crit-bg);color:var(--crit)}.cm.typing{opacity:.7}
+#chatf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}#chatf input{flex:1;padding:10px;border-radius:10px}
+#pvbar{position:fixed;left:12px;bottom:12px;z-index:40;background:#f08c00;color:#2b1700;border-radius:12px;padding:7px 12px;font-weight:700;box-shadow:0 6px 18px #0005;display:flex;gap:8px;align-items:center}#pvbar select{padding:4px 6px;border-radius:8px;border:0}
+#chbots{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}#chbots:empty{display:none}#chbots .bt{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:3px 11px;cursor:pointer;font-size:12px;font-weight:600}#chbots .bt.on{background:var(--btn);color:var(--btn-text);border-color:transparent}#chbots input{margin-left:auto;width:110px;padding:4px 8px;border-radius:8px;font-size:12px}.cl{font-size:11px;font-weight:700;opacity:.65;margin-bottom:2px}
+@media(max-width:800px){.two{grid-template-columns:1fr}#app{flex-direction:column}aside{width:auto;height:auto;position:static;padding:10px}nav{display:flex;overflow-x:auto;gap:4px}nav a{white-space:nowrap}.brand{padding-bottom:8px}header{padding:10px 12px;flex-wrap:wrap}#view,#filters{padding-left:12px;padding-right:12px}}
+</style></head><body>
+<div id="login"><img src="data:image/jpeg;base64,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" alt="MedFlow"><h2>MedFlow AI Pharmacy</h2>
+<form id="lf"><input id="em" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" required><button class="btn" style="width:100%">Sign in</button></form><p id="lerr"></p></div>
+<div id="app" hidden>
+<aside><div class="brand"><img src="data:image/jpeg;base64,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" alt=""><div><b>MedFlow</b><small>AI Pharmacy</small></div></div><nav id="nav"></nav></aside>
+<div class="main"><header><span id="date"></span><button id="bell" aria-label="Notifications"></button><span class="user" id="user"></span></header>
+<div id="panel" hidden></div><div id="filters"></div><div id="view"></div></div></div>
+<button id="chatbtn" hidden aria-label="Open assistant" title="Assistant"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></button>
+<section id="chat" hidden><div class="ch"><b id="chtitle"></b><button id="chatx" aria-label="Close">×</button></div><div id="chbots"></div><div id="chatlog"></div><form id="chatf"><input id="chatin" autocomplete="off" placeholder="Ask about stock, expiry, sales…"><button class="btn" id="chatsend">Send</button></form></section>
+<div id="ov" hidden></div><aside id="drawer" hidden></aside><div id="modal" hidden></div>
+<script>
+/* ============ CONFIGURATION ============ */
+/* Sign-in is ON: Supabase Auth (email + password); the role comes from public.user_roles (manager -> manager, pharmacist -> staff). */
+const AUTH={enabled:true,devUser:{id:'dev-user',email:'dev@local',role:'manager'}};
+const C = {
+    supabaseUrl: 'https://lbgeiiqtbnegqrfudsud.supabase.co',
+    anonKey: 'sb_publishable_lBDzraYDqAAvckStABLhkg_Mc2ZZzoN',
+    timeZone: 'Africa/Cairo',
+    roles: { manager: ['manager', 'admin'], staff: ['staff', 'pharmacist'] },
+    windows: [30, 60, 90],
+    salesCompleted: ['completed'], retPending: ['pending_review'],
+    sp: { decideRoles: ['manager','admin','staff','pharmacist'] },   // roles allowed to confirm / edit a recommendation (data comes from 'purchasingList' in API_CONFIG)
+    sellable: ['available']   // only batches with status 'available' count as sellable stock
+};
+/* ===== API_CONFIG: every n8n webhook lives here. url:'' = not connected yet ===== */
+const API_CONFIG = {
+    timeoutMs: 30000,
+    sendUserToken: true,
+    headers: {},
+    endpoints: {
+        /* Sales & Returns */
+        salesHistory:   { method: 'GET', url: 'https://nourelkhatib33.app.n8n.cloud/webhook/f21fcefe-3bd4-4691-bc37-7c2c3b55d541' },
+        saleDetails:    { method: 'GET', url: 'https://nourelkhatib33.app.n8n.cloud/webhook/84a6fe98-b6ba-44e1-9879-a5be26f631e3' },   // called with ?sale_id=
+        returnsHistory: { method: 'GET', url: 'https://nourelkhatib33.app.n8n.cloud/webhook/8023bb0c-89da-4495-9d2e-aa66a81a5a67' },
+        returnCreate: { method: 'POST', url: 'https://nourelkhatib33.app.n8n.cloud/webhook/return' },   // New return
+        /* Inventory & Expiry */
+        inventoryRefresh:    { method: 'POST', url: 'https://mooooooo11.app.n8n.cloud/webhook/inventory/refresh' },   // "Check Now" (Alerts Check)
+        alertsTable:         { method: 'GET', url: 'https://mooooooo11.app.n8n.cloud/webhook/Alerts' },             // Alerts table
+        stockAdjustmentForm: { url: 'https://docs.google.com/forms/d/e/1FAIpQLSdbnXpNvUd6sBwNs8kfrJvw3Vk7f4cGHgWw6IHBtDFws6tPCw/viewform?usp=dialog' },
+        /* Smart Purchasing */
+        purchasingList: { method: 'GET',  url: 'https://maroo2222.app.n8n.cloud/webhook/purchasing/recommendations' },   // latest saved snapshot (does not rerun the AI agent)
+        purchasingEditForm: { url: 'https://docs.google.com/forms/d/e/1FAIpQLSdbnXpNvUd6sBwNs8kfrJvw3Vk7f4cGHgWw6IHBtDFws6tPCw/viewform?usp=dialog' },   // opened by the Edit button in Smart Purchasing
+        purchasing:     { method: 'POST', url: 'https://maroo2222.app.n8n.cloud/webhook/purchasing/staff-approved' },    // Confirm -> notifies the manager by Gmail
+    }
+};
+/* ===== CHATBOT: one chat window, two assistants (Auto picks by topic, or choose manually) ===== */
+const CHATBOT = {
+    title: 'Assistant',
+    timeoutMs: 60000,
+    headers: {},
+    bots: {
+        hr:  { label: 'HR',         url: 'https://tas17.app.n8n.cloud/webhook/employee',     roles: ['manager', 'staff'] },
+        ops: { label: 'Operations', url: 'https://tas17.app.n8n.cloud/webhook/manger-bot', roles: ['manager'] }
+    }
+};
+
+/* Table/column mapping. "ok" columns come from your schema export; "?" were not in it.
+   Every mapping is validated at start-up and anything missing is flagged on the Overview page, never guessed. */
+const M={
+ sales:{t:'sales',c:{id:'sale_id',date:'created_at',total:'total_amount',status:'status',pay:'payment_method'}},   // id ok, rest ?
+ saleItems:{t:'sale_items',c:{sale:'sale_id',prod:'product_id'}},                                                  // ok
+ returns:{t:'returns',c:{id:'return_id',sale:'sale_id',date:'created_at',status:'status',reason:'reason'}},        // ids ok, rest ?
+ retItems:{t:'return_items',c:{ret:'return_id',prod:'product_id',qty:'quantity'}},                                 // qty ?
+ products:{t:'dash_products',c:{id:'product_id',name:'name',min:'reorder_level'}},                                 // view: products + inventory_settings
+ batches:{t:'batches',c:{id:'batch_id',prod:'product_id',no:'batch_number',exp:'expiry_date',status:'status'}},    // ok
+ stock:{t:'batch_stock',c:{id:'batch_id',qty:'quantity_on_hand'}},                                                 // ok
+ daily:{t:'daily_reports',c:{date:'report_date',rev:'sales_revenue',ref:'refunds',gp:'gross_profit',low:'low_stock_count',exp:'expiry_risk_count'}}, // ok
+ notif:{t:'dash_notifications',c:{id:'notification_id',title:'title',msg:'message',type:'type',date:'created_at',read:'is_read',resolved:'is_resolved'}}   // view over notifications (status='read' -> is_read)
+};
+/* ================================================================ */
+/* ================= SHARED HELPERS & DATA ACCESS (Supabase REST) ================= */
+const $=s=>document.querySelector(s),ST={},cache=new Map();let token=null,PR=[],A=[],cur='overview';
+const S={pre:'30',from:'',to:'',prod:'',status:''},R={type:'weekly',end:'',from:''};
+const fmt=n=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dayOf=t=>String(t).length==10?String(t):new Date(t).toLocaleDateString('en-CA',{timeZone:C.timeZone});
+const today=()=>dayOf(Date.now());
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0),inR=(d,f,t)=>{d=dayOf(d);return d>=f&&d<=t};
+const ok=k=>ST[k]===true,g=(k,r,f)=>r[M[k].c[f]],cols=k=>Object.values(M[k].c).join(',');
+const H=()=>({apikey:C.anonKey,Authorization:'Bearer '+(token||C.anonKey)});
+async function all(path){if(cache.has(path)&&Date.now()-cache.get(path).at<60000)return cache.get(path).p;
+ const p=(async()=>{let out=[],i=0;for(;;){const r=await fetch(C.supabaseUrl+'/rest/v1/'+path,{headers:{...H(),Range:`${i}-${i+999}`}});
+ if(!r.ok)throw new Error((await r.text()).slice(0,240));const d=await r.json();out=out.concat(d);if(d.length<1000)return out;i+=1000}})();
+ cache.set(path,{at:Date.now(),p});p.catch(()=>cache.delete(path));return p}
+const rows=(k,x='')=>all(`${M[k].t}?select=${cols(k)}${x}`);
+const rangeF=(k,f,t,fld='date')=>`&${M[k].c[fld]}=gte.${addDays(f,-1)}&${M[k].c[fld]}=lt.${addDays(t,2)}`;
+const byDay=(l,df,vf)=>{const m={};l.forEach(x=>{const d=dayOf(df(x));m[d]=(m[d]||0)+vf(x)});return m};
+const badge=(t,c)=>`<span class="b ${c}">${esc(t)}</span>`;
+const stBadge=s=>badge(s,/fail|error|cancel|reject|expired/i.test(s)?'critical':/pend|draft|open|wait/i.test(s)?'warning':/complet|receiv|done|paid|success|approved/i.test(s)?'ok':'info');
+const tbl=(h,r,msg='Nothing to show for this selection.',attr=[])=>r.length?`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map((x,i)=>`<tr ${attr[i]||''}>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div class="empty">${msg}</div>`;
+const PG=10;
+const pgCur=(k,n)=>Math.min(Math.max(1,((S.pg||{})[k])||1),Math.max(1,n));
+const pgSlice=(k,rows)=>{const c=pgCur(k,Math.ceil(rows.length/PG));return rows.slice((c-1)*PG,c*PG)};
+function pager(k,total){const n=Math.ceil(total/PG);if(n<=1)return'';const c=pgCur(k,n);let a=Math.max(1,c-3),z=Math.min(n,a+6);a=Math.max(1,z-6);const b=(p,l,on,dis)=>`<button class="${on?'btn':'btn2'}" data-pg="${k}" data-p="${p}" ${dis?'disabled':''}>${l}</button>`;let h=b(c-1,'‹ Prev',0,c<=1);for(let p=a;p<=z;p++)h+=b(p,p,p==c,0);h+=b(c+1,'Next ›',0,c>=n);return`<div class="tools" style="justify-content:center;margin-top:12px">${h}<span class="k">${(c-1)*PG+1}–${Math.min(c*PG,total)} of ${total}</span></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;(S.pg=S.pg||{})[b.dataset.pg]=+b.dataset.p;if(b.dataset.pg=='sp'){$('#sptab').innerHTML=spTable();return}go('inventory')});
+const na=(k,why)=>`<div class="empty">${why||`Not available: ${k} is ${ST[k]===undefined?'not configured':'not mapped to your database'}. See "Data connections" on Overview.`}</div>`;
+const auto=r=>r.length?tbl(Object.keys(r[0]).map(esc),r.map(x=>Object.values(x).map(v=>esc(typeof v=='object'?JSON.stringify(v):v)))):'<div class="empty">No records yet.</div>';
+let CT='area',GC=0;
+const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v||1))),n=v/p;return(n<=1?1:n<=2?2:n<=5?5:10)*p},cmp=v=>v>=1e6?+(v/1e6).toFixed(1)+'M':v>=1e3?+(v/1e3).toFixed(1)+'k':fmt(v),ser=m=>Object.keys(m).sort().map(k=>m[k]);
+function bars(m,color){const k=Object.keys(m).sort(),n=k.length;if(!n)return'<div class="empty">No data in this period.</div>';
+ const gid='g'+(++GC),W=600,Hh=230,L=48,B=28,T=10,R=12,pw=W-L-R,ph=Hh-T-B,mx=nice(Math.max(...k.map(x=>m[x]),1)),mode=n<3?'bars':CT;
+ const X=i=>mode=='bars'?L+(i+.5)*pw/n:L+i*pw/(n-1),Y=v=>T+ph-v/mx*ph;let o='';
+ for(let i=0;i<=4;i++){const y=T+ph*i/4;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="gl"/><text x="${L-8}" y="${y+4}" text-anchor="end">${cmp(mx*(4-i)/4)}</text>`}
+ const lab=[...new Set([0,Math.floor((n-1)/2),n-1])];lab.forEach((i,j)=>o+=`<text x="${X(i)}" y="${Hh-6}" text-anchor="${j==0?'start':j==lab.length-1?'end':'middle'}">${k[i].slice(5)}</text>`);
+ if(mode=='bars'){const bw=Math.min(pw/n*.68,34);k.forEach((d,i)=>o+=`<rect x="${X(i)-bw/2}" y="${Y(m[d])}" width="${bw}" height="${T+ph-Y(m[d])}" rx="5" fill="url(#${gid})"><title>${d}: ${fmt(m[d])}</title></rect>`)}
+ else{let d=`M${X(0)},${Y(m[k[0]])}`;for(let i=1;i<n;i++){const a=X(i-1),b=X(i);d+=` C${(a+b)/2},${Y(m[k[i-1]])} ${(a+b)/2},${Y(m[k[i]])} ${b},${Y(m[k[i]])}`}
+  if(mode=='area')o+=`<path d="${d} L${X(n-1)},${T+ph} L${X(0)},${T+ph}Z" fill="url(#${gid})"/>`;
+  o+=`<path d="${d}" fill="none" style="stroke:${color}" stroke-width="3" stroke-linecap="round"/>`;
+  if(n<=45)k.forEach((d2,i)=>o+=`<circle cx="${X(i)}" cy="${Y(m[d2])}" r="3.5" class="dot" style="stroke:${color}"/>`);
+  k.forEach((d2,i)=>o+=`<rect class="hv" x="${X(i)-pw/n/2}" y="${T}" width="${pw/n}" height="${ph}"><title>${d2}: ${fmt(m[d2])}</title></rect>`)}
+ return`<svg viewBox="0 0 ${W} ${Hh}" class="chart"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color}" stop-opacity="${mode=='area'?.45:1}"/><stop offset="1" style="stop-color:${color}" stop-opacity="${mode=='area'?.02:.35}"/></linearGradient></defs>${o}</svg>`}
+function donut(o){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);if(!e.length)return'<div class="empty">No data in this period.</div>';const tot=sum(e,x=>x[1]),Cc=2*Math.PI*42;let off=0;
+ const seg=e.map(([k,v],i)=>{const l=v/tot*Cc,r=`<circle cx="60" cy="60" r="42" fill="none" stroke-width="16" style="stroke:var(--k${i%5+1})" stroke-dasharray="${l} ${Cc-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"><title>${esc(k)}: ${v}</title></circle>`;off+=l;return r}).join('');
+ return`<div class="donut"><svg viewBox="0 0 120 120" width="150" height="150"><circle cx="60" cy="60" r="42" fill="none" stroke-width="16" class="dtrack"/>${seg}<text x="60" y="61" text-anchor="middle" class="dtot">${tot}</text><text x="60" y="74" text-anchor="middle" class="dsub">total</text></svg><div class="leg">${e.map(([k,v],i)=>`<div><i style="background:var(--k${i%5+1})"></i>${esc(k)} <b>${v}</b></div>`).join('')}</div></div>`}
+function spark(a){if(!a||a.length<2)return'';const mx=Math.max(...a),mn=Math.min(...a,0),n=a.length,X=i=>i*120/(n-1),Y=v=>30-(v-mn)/((mx-mn)||1)*26;let d=`M${X(0)},${Y(a[0])}`;for(let i=1;i<n;i++){const p=X(i-1),q=X(i);d+=` C${(p+q)/2},${Y(a[i-1])} ${(p+q)/2},${Y(a[i])} ${q},${Y(a[i])}`}
+ return`<svg class="sp" viewBox="0 0 120 34" preserveAspectRatio="none"><path class="f" d="${d} L120,34 L0,34Z"/><path class="l" d="${d}"/></svg>`}
+const ICON=[[/return/i,'M3 7v6h6M3 13a9 9 0 109-9 9 9 0 00-7 3.5'],[/spend/i,'M3 7h18v12H3zM3 7l2-3h14l2 3M16 13h2'],[/profit/i,'M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6'],[/low|below|minimum/i,'M21 8l-9-5-9 5v8l9 5 9-5zM12 9v4M12 17h.01'],[/expir|within/i,'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z'],[/fail|error/i,'M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6A2 2 0 0022 18L13.7 3.9a2 2 0 00-3.4 0z'],[/order|invoice|pending/i,'M9 5h10v16H5V5h4M9 3h6v4H9zM9 12h6M9 16h4'],[/execution|success|rate/i,'M13 2L4 14h7l-1 8 9-12h-7z']];
+const kpi=(l,v,cls='',tip='',sp=null)=>{if(ROLE!='manager'&&/gross profit/i.test(l))return'';const ic=(ICON.find(([r])=>r.test(l))||[0,'M3 17l6-6 4 4 8-8M15 7h6v6'])[1];return`<div class="card kp" title="${esc(tip)}"><div class="kh"><span class="ki">${ico(ic)}</span><div><div class="k">${l}</div><div class="v ${v==null?'na':''}">${v==null?'Not available':fmt(v)}${cls}</div></div></div>${spark(sp)}</div>`};
+const ico=p=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+const NAV=[['overview','Overview','M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z'],['sales','Sales & Returns','M3 17l6-6 4 4 8-8M15 7h6v6'],['inventory','Inventory & Expiry','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['smart','Smart Purchasing','M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4zM3 6h18M16 10a4 4 0 01-8 0'],['reports','Reports & Analytics','M4 20V10M10 20V4M16 20v-8M22 20H2']];
+const NAVROLE={overview:'s',sales:'s',inventory:'s',smart:'s',reports:'m'};
+let ROLE=null,USER=null;const canSee=k=>ROLE=='manager'||(ROLE=='staff'&&NAVROLE[k]=='s'),navHTML=()=>NAV.filter(n=>canSee(n[0])).map(([k,l,p])=>`<a data-v="${k}">${ico(p)}${l}</a>`).join('');
+const BELL='M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0';
+
+/* ================= DATA LOADING & PROCESSING (no rendering; null means the source is unavailable) ================= */
+function range(){const t=today();if(S.pre=='custom')return[S.from||addDays(t,-29),S.to||t];if(S.pre=='mtd')return[t.slice(0,8)+'01',t];return[addDays(t,1-(+S.pre||30)),t]}
+async function getSales(f,t,filt=true){if(!ok('sales'))return null;let r=await rows('sales',rangeF('sales',f,t));r=r.filter(x=>inR(g('sales',x,'date'),f,t));
+ if(filt&&S.prod&&ok('saleItems')){const ids=new Set((await all(`${M.saleItems.t}?select=${M.saleItems.c.sale}&${M.saleItems.c.prod}=eq.${S.prod}`)).map(x=>x[M.saleItems.c.sale]));r=r.filter(x=>ids.has(g('sales',x,'id')))}
+ if(filt&&S.status)r=r.filter(x=>g('sales',x,'status')==S.status);return r}
+const done=r=>C.salesCompleted.length?r.filter(x=>C.salesCompleted.includes(g('sales',x,'status'))):r;
+async function getReturns(f,t,filt=true){if(!ok('returns'))return null;let r=(await rows('returns',rangeF('returns',f,t))).filter(x=>inR(g('returns',x,'date'),f,t));
+ const items=ok('retItems')?await rows('retItems'):[],q={},pr={};items.forEach(i=>{const id=g('retItems',i,'ret');q[id]=(q[id]||0)+(+g('retItems',i,'qty')||0);(pr[id]=pr[id]||new Set()).add(g('retItems',i,'prod'))});
+ if(filt&&S.prod)r=r.filter(x=>pr[g('returns',x,'id')]?.has(S.prod));
+ return{list:r,qty:id=>q[id]||0,total:sum(r,x=>q[g('returns',x,'id')]||0)}}
+async function getDaily(f,t){if(!ok('daily'))return null;const r=await rows('daily',`&${M.daily.c.date}=gte.${f}&${M.daily.c.date}=lte.${t}`);
+ const gp=r.filter(x=>x[M.daily.c.gp]!=null);return{list:r,gp:gp.length?sum(gp,x=>x[M.daily.c.gp]):null,partial:gp.length<r.length}}
+async function getInv(){if(!['batches','stock','products'].every(ok))return null;const[b,s,p]=await Promise.all([rows('batches'),rows('stock'),rows('products')]);
+ const q={},name={},min={},t=today();s.forEach(x=>q[g('stock',x,'id')]=+g('stock',x,'qty')||0);p.forEach(x=>{name[g('products',x,'id')]=g('products',x,'name');min[g('products',x,'id')]=g('products',x,'min')});
+ const bs=b.map(x=>{const exp=g('batches',x,'exp');return{prod:g('batches',x,'prod'),name:name[g('batches',x,'prod')]||'(unknown product)',no:g('batches',x,'no'),exp,qty:q[g('batches',x,'id')]||0,
+  days:Math.round((new Date(exp+'T00:00:00Z')-new Date(t+'T00:00:00Z'))/864e5),status:g('batches',x,'status')}});
+ const avail={};bs.filter(x=>x.days>=0&&(!C.sellable||C.sellable.includes(x.status))).forEach(x=>avail[x.prod]=(avail[x.prod]||0)+x.qty);
+ const low=p.filter(x=>Number.isFinite(+g('products',x,'min'))&&g('products',x,'min')!==null&&(avail[g('products',x,'id')]||0)<+g('products',x,'min'))
+  .map(x=>{const id=g('products',x,'id'),qty=avail[id]||0,mn=+g('products',x,'min');return{id,name:g('products',x,'name'),qty,min:mn,short:mn-qty,sev:qty==0?'critical':qty<mn/2?'critical':'warning'}});
+ return{low,exp:bs.filter(x=>x.qty>0&&x.days<=Math.max(...C.windows)).sort((a,b)=>a.days-b.days)}}
+const sevExp=d=>d<0||d<=C.windows[0]?'critical':'warning';
+const prodOK=n=>!S.prod||PR.find(p=>p.id==S.prod)?.name==n;
+
+async function buildAlerts(){const t=today(),out=[];const[inv]=await Promise.all([getInv()]);let wh=[];try{wh=alRows(await apiGet('alertsTable')).filter(x=>x!=null&&x!=='')}catch(e){wh=[]}
+ inv?.low.forEach(p=>out.push({t:'Low stock',rel:p.name,d:`${p.qty} on hand, minimum ${p.min}`,sev:p.sev}));
+ inv?.exp.forEach(b=>out.push({t:b.days<0?'Expired product':'Near expiry',rel:`${b.name} (${b.no||'no batch no.'})`,d:b.days<0?`Expired ${-b.days} days ago, ${b.qty} units`:`${b.days} days left, ${b.qty} units`,sev:sevExp(b.days)}));
+ wh.forEach(x=>{if(typeof x!='object')x={message:x};const k=re=>{const key=Object.keys(x).find(q=>re.test(q));return key==null?null:x[key]},ty=alType(x),skip=/^(id|alert_?id|alert_?type|type|severity|priority|level)$/i,rel=String(k(/^(product_?name|product|name|item)$/i)||''),cat=/low/.test(ty)?'low':/exp/.test(ty)?'exp':'';
+  if(cat&&rel&&out.some(o=>!o.src&&(/low/i.test(o.t)?'low':'exp')==cat&&String(o.rel).toLowerCase().startsWith(rel.toLowerCase())))return;
+  out.push({src:'n8n',t:ty?ty.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):String(k(/^(title|alert)$/i)||'Alert'),rel,d:String(k(/^(message|details?|description|note)$/i)||Object.entries(x).filter(([a])=>!skip.test(a)).map(([a,v])=>a.replace(/_/g,' ')+': '+(typeof v=='object'?JSON.stringify(v):v)).join(' · ')),sev:alCrit(x)?'critical':'warning'})});
+ let db=[];if(ok('notif')){db=await rows('notif');db.forEach(n=>out.push({t:g('notif',n,'title'),rel:g('notif',n,'type'),d:g('notif',n,'msg'),sev:'info',db:n,read:!!g('notif',n,'read'),res:!!g('notif',n,'resolved'),when:g('notif',n,'date')}))}
+ A=out;const unread=out.filter(a=>!a.db||!a.read).length;$('#bell').innerHTML=ico(BELL)+(unread?'<i id="cnt" title="New notifications"></i>':'');}
+function bellPanel(){const p=$('#panel');p.hidden=!p.hidden;if(p.hidden)return;
+ p.innerHTML=A.length?A.slice().sort((a,b)=>(b.sev=='critical')-(a.sev=='critical')).slice(0,60).map(a=>`<div class="al"><b>${esc(a.t)}</b> ${badge(a.sev,a.sev)} ${a.db?badge(a.read?'Read':'Unread','info')+' '+badge(a.res?'Resolved':'Open',a.res?'ok':'warning'):badge('Live','info')}
+ <small>${esc(a.rel)} · ${esc(a.when?new Date(a.when).toLocaleString('en-GB',{timeZone:C.timeZone}):'checked just now')}</small>${esc(a.d)}${a.db&&!a.read?` <a href="#" data-read="${esc(g('notif',a.db,'id'))}">Mark read</a>`:''}</div>`).join(''):'<div class="empty">No active alerts.</div>'}
+$('#panel').onclick=async e=>{const id=e.target.dataset?.read;if(!id)return;e.preventDefault();
+ const rr=await fetch(`${C.supabaseUrl}/rest/v1/notifications?notification_id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{...H(),'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({status:'read'})});
+ if(!rr.ok||!(await rr.json()).length){alert('Could not mark as read. This needs sign-in and an update policy (not enabled yet).');return}cache.clear();await buildAlerts();$('#panel').hidden=true;bellPanel()};
+
+/* ---------- metrics shared by Overview and Reports ---------- */
+async function metrics(f,t){const[sa,re,dr]=await Promise.all([getSales(f,t,false),getReturns(f,t,false),getDaily(f,t)]);
+ return{sales:sa&&sum(done(sa),x=>g('sales',x,'total')),returns:re&&re.list.length,gp:dr&&dr.gp,gpPartial:dr?.partial,sa,re,dr}}
+
+/* ================= UI RENDERING ================= */
+const V={
+async overview(){if(!SP.loaded&&!SP.loading&&!SP.tried&&canSee('smart')){SP.tried=true;spRun(true)}const[f,t]=range(),[m,inv]=await Promise.all([metrics(f,t),getInv()]),filtered=await getSales(f,t);
+ const expSoon=inv&&inv.exp.filter(b=>b.days>=0&&b.days<=C.windows[0]).length;
+ const conn=Object.keys(M).map(k=>[k,ST[k]===true?badge('Connected','ok'):M[k]?badge(esc(ST[k]).slice(0,70),'critical'):badge('Not configured','warning')]);
+ return`<h2>Overview <small class="k">${f} to ${t}</small></h2><div class="grid">
+ ${kpi('Total sales',m.sales,'','',m.sa&&ser(byDay(done(m.sa),x=>g('sales',x,'date'),x=>+g('sales',x,'total')||0)))}${kpi('Total returns (transactions)',m.returns,'','',m.re&&ser(byDay(m.re.list,x=>g('returns',x,'date'),()=>1)))}
+ ${kpi('Gross profit',m.gp,m.gpPartial?'*':'',m.gpPartial?'* Some daily reports have no gross profit value':'From daily_reports',m.dr&&ser(Object.fromEntries(m.dr.list.filter(r=>r[M.daily.c.gp]!=null).map(r=>[r[M.daily.c.date],+r[M.daily.c.gp]]))))}
+ ${kpi('Low stock items',inv&&inv.low.length)}${kpi(`Expiring within ${C.windows[0]} days`,expSoon)}</div>
+ <div class="two"><div class="card"><h3>Sales performance</h3>${m.sa?bars(byDay(done(m.sa),x=>g('sales',x,'date'),x=>+g('sales',x,'total')||0),'var(--c1)'):na('sales')}</div>
+ <div class="card"><h3>Recent transactions</h3>${filtered?tbl(['Sale','Date','Total','Status'],filtered.sort((a,b)=>g('sales',b,'date')>g('sales',a,'date')?1:-1).slice(0,8).map(x=>[esc(String(g('sales',x,'id')).slice(0,8)),dayOf(g('sales',x,'date')),fmt(g('sales',x,'total')),stBadge(g('sales',x,'status'))])):na('sales')}</div>
+ ${spCard()}
+ <div class="card"><h3>Critical inventory alerts</h3>${inv?tbl(['Alert','Product','Detail'],A.filter(a=>!a.src&&a.sev=='critical'&&/stock|xpir/i.test(a.t)).slice(0,8).map(a=>[badge(a.t,'critical'),esc(a.rel),esc(a.d)]),'No critical inventory alerts.'):na('inventory')}</div>
+ <div class="card"><h3>Data connections</h3>${tbl(['Source','Status'],conn.map(([k,s])=>[k+(M[k]?` <span class="k">(${M[k].t})</span>`:''),s]))}</div></div>`},
+
+async sales(){const[f,t]=range(),[sa,re]=await Promise.all([srLoad('salesHistory',srSales),srLoad('returnsHistory',srReturns)]);
+ SR.sales=sa.rows||[];SR.returns=re.rows||[];
+ const sRows=sa.rows&&sa.rows.filter(x=>inR(x.date,f,t)),rAll=re.rows&&re.rows.filter(x=>inR(x.date,f,t));S.seen=[...new Set((rAll||[]).map(x=>x.status))].sort();
+ const rRows=rAll&&rAll.filter(x=>!S.status||x.status==S.status),oldest=sa.rows&&sa.rows.length>=SR_LIMIT?dayOf(sa.rows[sa.rows.length-1].date):null,cut=oldest&&oldest>f;
+ const rsn={};(rRows||[]).forEach(x=>{const k=x.reason||'(no reason given)';rsn[k]=(rsn[k]||0)+1});
+ const err=(e,w)=>e?`<div class="note bad">${w} could not be loaded: ${esc(e)} <a href="#" data-act="sr-retry">Try again</a></div>`:'',sT=sRows&&byDay(sRows,x=>x.date,x=>x.total||0),rT=rRows&&byDay(rRows,x=>x.date,()=>1),id8=x=>`<span title="${esc(x)}">${esc(String(x).slice(0,8))}</span>`;
+ return`<h2>Sales & Returns</h2>${err(sa.error,'Sales')}${err(re.error,'Returns')}${cut?`<div class="note">The workflow returns only the ${SR_LIMIT} most recent sales, so sales before ${oldest} are not included in these figures.</div>`:''}
+ <div class="grid">${kpi('Total sales revenue',sRows&&sum(sRows,x=>x.total),'','',sT&&ser(sT))}${kpi('Completed sales',sRows&&sRows.length)}${kpi('Return transactions',rRows&&rRows.length,'','',rT&&ser(rT))}${kpi('Returned quantity',rRows&&sum(rRows,x=>x.qty))}${kpi('Pending returns',rRows&&rRows.filter(x=>x.status.toLowerCase()==SR_PENDING).length)}</div>
+ <div class="two"><div class="card"><h3>Sales trend</h3>${sT?bars(sT,'var(--c1)'):na('sales','Sales data is not available.')}</div>
+ <div class="card"><h3>Returns trend</h3>${rT?bars(rT,'var(--c2)'):na('returns','Returns data is not available.')}</div></div>
+ <div class="card"><h3>Return reasons</h3>${rRows?donut(srTop(rsn)):na('returns','Returns data is not available.')}</div>
+ <div class="card"><h3>Sales transactions <span class="k">(click a row for its items)</span></h3>${sRows?tbl(['Sale','Date','Subtotal','Discount','Total','Status','Payment'],sRows.slice(0,300).map(x=>[id8(x.id),dayOf(x.date),fmt(x.subtotal),fmt(x.discount),fmt(x.total),stBadge(String(x.status??'')),esc(x.pay)]),'No sales in this period.',sRows.slice(0,300).map(x=>`data-sale="${esc(x.id)}"`)):na('sales','Sales data is not available.')}</div>
+ <div class="card"><h3>Returns transactions <span class="k">(click a row for its items)</span></h3>${rRows?tbl(['Return','Original sale','Date','Qty','Reason','Status'],rRows.map(x=>[id8(x.id),x.sale?id8(x.sale):'—',dayOf(x.date),fmt(x.qty),esc(x.reason),stBadge(x.status)]),'No returns in this period.',rRows.map(x=>`data-ret="${esc(x.id)}"`)):na('returns','Returns data is not available.')}</div>`},
+
+async inventory(){const inv=await getInv();if(!inv)return`<h2>Inventory & Expiry</h2>${na('products','Not available: batches, batch_stock or products could not be read. See Data connections on Overview.')}`;
+ const N=S.expDays||30,inc=S.incExp!==false,low=inv.low.filter(p=>!S.prod||p.id==S.prod),ex=inv.exp.filter(b=>prodOK(b.name)),sel=ex.filter(b=>b.days<=N&&(inc||b.days>=0)).sort((a,b)=>a.days-b.days),expired=ex.filter(b=>b.days<0).length;
+ const st=b=>b.days<0?badge('Expired','critical'):badge(`Expires in ${b.days} days`,b.days<=30?'critical':b.days<=60?'warning':'info');
+ return`<h2>Inventory & Expiry</h2><div class="card"><h3>Expiry check</h3><div class="tools"><span class="k">Expiring within</span><select id="expd">${[30,60,90].map(n=>`<option value="${n}" ${n==N?'selected':''}>${n} Days</option>`).join('')}</select><label class="k"><input type="checkbox" id="expinc" ${inc?'checked':''}> Include already expired</label><button class="btn" data-act="chk" ${CHK.busy?'disabled':''}>${CHK.busy?'Checking…':'Check Now'}</button><span class="k">${CHK.at?'Last checked '+CHK.at.toLocaleTimeString('en-GB',{timeZone:C.timeZone}):''}</span></div>${CHK.msg?`<div class="note ${CHK.ok?'good':''}">${esc(CHK.msg)}</div>`:''}</div>
+ <div class="grid">${kpi('Below minimum stock',low.length)}${kpi('Already expired',expired)}${kpi(`Expiring within ${N} days`,sel.filter(b=>b.days>=0).length)}${kpi('Units at risk',sum(sel,b=>b.qty))}</div>
+ <div class="card"><h3>Expiry monitoring: ${inc?'expired and ':''}expiring within ${N} days</h3>${tbl(['Product','Batch','Quantity','Expiry date','Days left','Status'],pgSlice('exp',sel).map(b=>[esc(b.name),esc(b.no),fmt(b.qty),esc(b.exp),b.days,st(b)]),`No stock expires within ${N} days.`)}${pager('exp',sel.length)}</div>
+ <div class="card"><h3>Low stock</h3>${tbl(['Product','Current','Minimum','Shortage','Severity'],pgSlice('low',low).map(p=>[esc(p.name),fmt(p.qty),fmt(p.min),fmt(p.short),badge(p.sev,p.sev)]),'No products are below their minimum stock.')}${pager('low',low.length)}</div>`},
+
+async reports(){const t=today();R.end=R.end||t;const p=period(R.type,R.end,R.from);
+ const[cur,prev,inv]=await Promise.all([metrics(p.f,p.t),metrics(p.pf,p.pt),getInv()]);
+ const snap=async d=>{const r=(await getDaily(d,d))?.list[0];return r?{low:r[M.daily.c.low],exp:r[M.daily.c.exp]}:d==t?{low:inv?.low.length,exp:inv?.exp.filter(b=>b.days>=0).length}:{}};
+ const[sc,sp]=await Promise.all([snap(p.t),snap(p.pt)]);
+ const rowM=(l,c,pv)=>{const d=c!=null&&pv?((c-pv)/pv*100):null;return[l,fmt(c),fmt(pv),d==null?'—':`<span class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d.toFixed(1)}%</span>`]};
+ const hist=ok('daily')?(await rows('daily')).sort((a,b)=>g('daily',b,'date')>g('daily',a,'date')?1:-1).slice(0,45):[];
+ return`<h2>Reports & Analytics</h2><div class="card"><div class="chips"><select id="rt">${[['daily','Daily'],['weekly','Weekly'],['biweekly','Every 14 days'],['monthly','Monthly'],['custom','Custom range']].map(([v,l])=>`<option value="${v}" ${R.type==v?'selected':''}>${l}</option>`).join('')}</select>
+ ${R.type=='custom'?`<input type="date" id="rf" value="${R.from||p.f}"> to `:''}<input type="date" id="re" value="${R.end}"><span class="k">Current: ${p.f} to ${p.t} · Previous: ${p.pf} to ${p.pt}</span></div></div>
+ <div class="two"><div class="card"><h3>Sales trend</h3>${cur.sa?bars(byDay(done(cur.sa),x=>g('sales',x,'date'),x=>+g('sales',x,'total')||0),'var(--c1)'):na('sales')}</div>
+ <div class="card"><h3>Returns trend</h3>${cur.re?bars(byDay(cur.re.list,x=>g('returns',x,'date'),()=>1),'var(--c2)'):na('returns')}</div></div>
+ <div class="card"><h3>Current vs previous period</h3>${tbl(['Metric','Current','Previous','Change'],[rowM('Total sales',cur.sales,prev.sales),rowM('Total returns (transactions)',cur.returns,prev.returns),rowM('Gross profit',cur.gp,prev.gp),
+ rowM('Low stock items',sc.low,sp.low),rowM('Expiring items',sc.exp,sp.exp)])}
+ <p class="k">Low stock, expiring items and open POs are point-in-time counts taken from the report saved for the last day of each period (live values if that day is today). Blank means no saved report for that day.</p></div>
+ <div class="card"><h3>Inventory risk and operations summary</h3><div class="chips">${badge(`${inv?.low.length??'n/a'} below minimum`,'warning')}${badge(`${inv?.exp.filter(b=>b.days<0).length??'n/a'} expired batches in stock`,'critical')}</div></div>
+ <div class="card"><h3>Report history <span class="k">(click a row to open that day)</span></h3>${hist.length?tbl(['Date','Sales','Sales revenue','Returns value','Net sales','Gross profit','Low stock','Expiry risk'],hist.map(r=>[r.report_date,r.sales_count,fmt(r.sales_revenue),fmt(r.refunds),fmt(r.net_sales),fmt(r.gross_profit),r.low_stock_count,r.expiry_risk_count].map(x=>x??'—')),'No saved reports yet.',hist.map(r=>`data-d="${r.report_date}"`)):'<div class="empty">No saved reports yet.</div>'}</div>`}};
+function period(type,end,from){let f,t=end;if(type=='custom')f=from||addDays(end,-6);else if(type=='monthly')f=end.slice(0,8)+'01';else f=addDays(end,1-{daily:1,weekly:7,biweekly:14}[type]);
+ const n=Math.round((new Date(t)-new Date(f))/864e5)+1;let pf,pt;if(type=='monthly'){const d=new Date(f+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-1);pf=d.toISOString().slice(0,10);pt=addDays(f,-1)}else{pt=addDays(f,-1);pf=addDays(pt,1-n)}return{f,t,pf,pt}}
+
+
+
+
+/* ---------- Smart Purchasing (n8n: GET latest recommendations snapshot, POST staff-approved) ---------- */
+const SP={items:[],bad:[],meta:null,loaded:false,loading:false,err:null,run:null,f:{status:'',sup:''},sent:{},busy:false,sel:null};
+try{SP.sent=JSON.parse(sessionStorage.getItem('sp_sent')||'{}')}catch(e){}
+const SPK={ready:['Ready for review','info'],manual:['Manual review','warning'],missing:['Missing data','critical'],none:['No order needed','ok']};
+const isN=x=>typeof x=='number'&&isFinite(x),money=(n,c)=>`${esc(c)} ${fmt(n)}`;
+const spNum=v=>isN(v)?v:(typeof v=='string'&&v.trim()!==''&&isFinite(+v)?+v:null);   // null stays null, 0 stays 0
+const spNA=v=>v==null||v===''?'<span class="k">Not available</span>':esc(v);
+const spWhen=v=>{const t=new Date(v);return v&&!isNaN(t)?t.toLocaleString('en-GB',{timeZone:C.timeZone}):'Not available'};
+const spSup=d=>d.supplier_id==null?'':String(d.supplier_id);
+const spQty=x=>x.qty!=null?x.qty:spNum(x.d.suggested_quantity);
+const spSub=x=>{const q=spQty(x),p=spNum(x.d.unit_price);return q!=null&&p!=null?q*p:null};
+const spKey=x=>`${SP.meta?.snapshot_id??''}:${x.d.product_id}`,spSent=x=>!!SP.sent[spKey(x)];
+function spMarkSent(x){SP.sent[spKey(x)]=new Date().toISOString();try{sessionStorage.setItem('sp_sent',JSON.stringify(SP.sent))}catch(e){}}
+const spMsg=h=>['#spmsg','#spdmsg'].forEach(q=>{const e=$(q);if(e)e.innerHTML=h});
+function spBar(){const x=SP.sel!=null?SP.items[SP.sel]:null,i=x?SP.sel:'';let dc=true,de=true,hint='Select a "Ready for review" row, then Confirm or Edit.';
+ if(x){hint=esc(x.d.product_name);if(x.k!='ready')hint+=' — only "Ready for review" rows can be confirmed or edited';else{const iss=spIssues(x),sent=spSent(x);de=sent||SP.busy;dc=sent||SP.busy||iss.length>0;if(sent)hint+=' — confirmation already sent';else if(iss.length)hint+=' — cannot confirm: '+iss.map(esc).join('; ')}}
+ return`<button class="btn" data-act="sp-confirm" data-i="${i}" ${dc?'disabled':''}>Confirm</button><button class="btn2" data-act="sp-edit" data-i="${i}" ${de?'disabled':''}>Edit</button><span class="k">${hint}</span>`}
+function spSelect(i){if(!SP.items[i])return;SP.sel=i;spMsg('');const b=$('#spbar');if(b)b.innerHTML=spBar();const t=$('#sptab');if(t)t.innerHTML=spTable()}
+function spTotals(){const t={};SP.items.forEach(x=>{const s=spSub(x),c=x.d.currency;if(x.k=='ready'&&s!=null&&typeof c=='string'&&c)t[c]=(t[c]||0)+s});return t}
+/* status mapping: purchase->ready, no_purchase->none, blocked->manual, review->missing (if missing_data nonempty) else manual */
+function spKind(x){const s=String(x?.status||'');return s=='purchase'?'ready':s=='no_purchase'?'none':s=='blocked'?'manual':s=='review'?(Array.isArray(x.missing_data)&&x.missing_data.length?'missing':'manual'):'unknown'}
+function spValid(x,k){if(!x||typeof x!='object')return'Result is not an object';if(x.product_id==null||x.product_id==='')return'Missing product_id';if(typeof x.product_name!='string')return'Missing product_name';if(k=='unknown')return`Unrecognised status "${x.status}"`;return null}
+/* Confirm is allowed only when every rule from the handoff holds */
+function spIssues(x){const d=x.d,q=spQty(x),p=spNum(d.unit_price),a=[];if(x.k!='ready')a.push('only purchase recommendations can be confirmed');if(d.stock_verified!==true)a.push('stock is not verified');if(!Number.isInteger(q)||q<=0)a.push('suggested quantity must be a positive whole number');if(d.supplier_id==null||d.supplier_id==='')a.push('supplier ID is missing');if(p==null||p<0)a.push('unit price is missing or invalid');if(typeof d.currency!='string'||!d.currency)a.push('currency is missing');return a}
+function spCard(){if(!canSee('smart'))return'';let b;
+ if(SP.loading&&!SP.loaded)b='<div class="note">Loading recommendations…</div>';
+ else if(SP.err&&!SP.loaded)b=`<div class="note bad">${esc(SP.err)} <a href="#" data-act="spsum">Try again</a></div>`;
+ else if(!SP.loaded)b='<div class="note">Not loaded yet. <a href="#" data-act="spsum">Load summary</a></div>';
+ else{const c=k=>SP.items.filter(i=>i.k==k).length,ready=SP.items.filter(i=>i.k=='ready'),tot=spTotals();
+  b=`<p>${badge('Ready for review: '+c('ready'),'info')} ${badge('Manual review: '+c('manual'),'warning')} ${badge('Missing data: '+c('missing'),'critical')} ${badge('No order needed: '+c('none'),'ok')}</p>`+(Object.keys(tot).length?`<p class="k">Estimated total ready: ${Object.entries(tot).map(([cu,v])=>money(v,cu)).join(' · ')}</p>`:'')+tbl(['Product','Quantity','Supplier ID','Subtotal'],ready.slice(0,5).map(i=>{const d=i.d,q=spQty(i),s=spSub(i);return[esc(d.product_name),q==null?spNA(null):`${fmt(q)} units`,spNA(d.supplier_id),s==null?spNA(null):money(s,d.currency||'')]}),'No recommendations are waiting for review.')+'<p><a href="#" data-act="spgo">Open Smart Purchasing</a></p>'}
+ return`<div class="card"><h3>Smart Purchasing</h3>${b}</div>`}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="spsum"],[data-act="spgo"]');if(!a)return;e.preventDefault();if(a.dataset.act=='spsum'){SP.err=null;spRun(true)}else go('smart')});
+async function spRun(quiet){SP.loading=true;SP.err=null;if(!quiet)go('smart');
+ try{let res=await apiRequest('purchasingList');   // plain GET, always fresh (no cache)
+  if(res&&res.json&&typeof res.json=='object')res=res.json;
+  if(Array.isArray(res)&&res.length==1&&res[0]&&(res[0].recommendations||res[0].json))res=res[0].json||res[0];
+  const raw=Array.isArray(res)?res:(res&&Array.isArray(res.recommendations)?res.recommendations:null);
+  if(!raw)throw new Error('Unexpected response from the workflow: the "recommendations" list is missing.');
+  SP.items=[];SP.bad=[];SP.sel=null;(S.pg=S.pg||{}).sp=1;
+  raw.forEach(x=>{const k=spKind(x),e=spValid(x,k);e?SP.bad.push({id:x?.product_name?`${x.product_name} (${x.product_id})`:x?.product_id||'unknown product',e}):SP.items.push({k,d:x,qty:null})});
+  SP.meta=Array.isArray(res)?null:{snapshot_id:res.snapshot_id,created_at:res.created_at,summary:res.summary};
+  SP.loaded=true;SP.run=new Date()}catch(e){SP.err=e.message}SP.loading=false;if(!quiet||cur=='overview')go(quiet?'overview':'smart')}
+function spRows(){const f=SP.f;return SP.items.map((x,i)=>({...x,i})).filter(x=>(!f.status||x.k==f.status)&&(!f.sup||spSup(x.d)==f.sup))}
+function spTable(){const r=spRows();return tbl(['Product','Status','Suggested qty','Unit price','Subtotal','Supplier ID','Reason'],pgSlice('sp',r).map(x=>{const d=x.d,q=spQty(x),s=spSub(x),p=spNum(d.unit_price);return[esc(d.product_name)+' <a href="#" data-act="sp-details" data-i="'+x.i+'">Details</a>'+(spSent(x)?' '+badge('Confirmation sent','ok'):'')+(x.qty!=null?' '+badge('Edited','warning'):''),badge(...SPK[x.k]),q==null?spNA(null):`${fmt(q)} units`,p==null?spNA(null):money(p,d.currency||''),s==null?spNA(null):money(s,d.currency||''),spNA(d.supplier_id),`<span title="${esc(d.reason)}" style="display:inline-block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom">${spNA(d.reason)}</span>`]}),'No results match these filters.',pgSlice('sp',r).map(x=>`data-i="${x.i}" style="cursor:pointer;${x.i===SP.sel?'background:rgba(37,99,235,.12)':''}"`))+pager('sp',r.length)}
+V.smart=async()=>{if(!SP.loaded&&!SP.loading&&!SP.err)setTimeout(spRun,0);const c={ready:0,manual:0,missing:0,none:0},tot=spTotals();SP.items.forEach(x=>{c[x.k]++});
+ const sups=[...new Set(SP.items.map(x=>spSup(x.d)).filter(Boolean))].sort(),W=k=>`<div data-act="sf" data-v="${k}" style="display:contents;cursor:pointer">${kpi(SPK[k][0],SP.loaded?c[k]:null)}</div>`;
+ return`<h2>Smart Purchasing</h2>
+ <div class="card"><div class="tools"><span id="spbar" style="display:contents">${SP.loaded?spBar():''}</span></div><div class="k">${SP.loading?'Loading…':SP.loaded?'Last updated: '+spWhen(SP.meta?.created_at):'Not loaded yet.'}</div><div id="spmsg"></div>
+ ${SP.err?`<div class="note bad">${esc(SP.err)} <a href="#" data-act="calc">Try again</a></div>`:''}</div>
+ ${SP.loading?'<div class="card load">Loading recommendations…</div>':!SP.loaded?(SP.err?'':'<div class="card empty">Recommendations could not be loaded yet.</div>'):!SP.items.length&&!SP.bad.length?'<div class="card empty">The latest snapshot has no recommendations.</div>':`${SP.meta?.summary?`<div class="card"><h3>Summary</h3>${esc(SP.meta.summary)}</div>`:''}<div class="grid">${['ready','manual','missing','none'].map(W).join('')}</div>
+ ${SP.bad.length?`<div class="note bad">${SP.bad.length} result(s) could not be shown because the payload was invalid: ${SP.bad.map(b=>`${esc(b.id)} (${esc(b.e)})`).join('; ')}</div>`:''}
+ <div class="card"><h3>Estimated totals of ready recommendations</h3><div class="chips">${Object.entries(tot).map(([k,v])=>badge(`${k} ${fmt(v)}`,'info')).join('')||'<span class="k">None ready.</span>'}</div><div class="k">Items subtotal = quantity × unit price, kept separate per currency. Delivery charges are zero for the current demo supplier offers.</div></div>
+ <div class="card"><div class="tools"><select id="sps"><option value="">All statuses</option>${Object.entries(SPK).map(([k,v])=>`<option value="${k}" ${SP.f.status==k?'selected':''}>${v[0]}</option>`).join('')}</select>
+ <select id="spu"><option value="">All suppliers</option>${sups.map(x=>`<option ${SP.f.sup==x?'selected':''}>${esc(x)}</option>`).join('')}</select></div><div id="sptab">${spTable()}</div></div>`}`};
+function spOpen(i){const x=SP.items[i];if(!x)return;const d=x.d,q=spQty(x),s=spSub(x),p=spNum(d.unit_price),tile=(l,v)=>`<div><span class="k">${l}</span><b>${v}</b></div>`;
+ let h=`<div class="btns" style="justify-content:space-between;margin:0 0 10px"><h3 style="margin:0">${esc(d.product_name)}</h3><button class="btn2" data-act="close">Close</button></div><div class="chips">${badge(...SPK[x.k])}${x.qty!=null?badge('Quantity edited','warning'):''}<span class="k">${esc(d.product_id)}</span></div>`;
+ h+=`<div class="dgrid">${tile('Suggested quantity',q==null?spNA(null):`${fmt(q)} units`)}${tile('Unit price',p==null?spNA(null):money(p,d.currency||''))}${tile('Items subtotal',s==null?spNA(null):money(s,d.currency||''))}${tile('Supplier ID',spNA(d.supplier_id))}${tile('Stock verified',d.stock_verified===true?'Yes':d.stock_verified===false?'No':spNA(null))}${tile('Average daily sales',spNA(d.average_daily_sales))}</div>`;
+ if(d.reason)h+=`<div class="card"><h3>Reason</h3>${esc(d.reason)}</div>`;
+ if(Array.isArray(d.missing_data)&&d.missing_data.length)h+=`<div class="card"><h3>Missing data</h3><ul>${d.missing_data.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
+ if(x.k=='ready'){const iss=spIssues(x),sent=spSent(x);
+  h+=`<div id="spedit"></div><div id="spdmsg">${sent?'<div class="note good">A confirmation was already sent for this recommendation (this snapshot).</div>':iss.length?`<div class="note bad">Cannot confirm: ${iss.map(esc).join('; ')}.</div>`:''}</div><div class="btns"><button class="btn" data-act="sp-confirm" data-i="${i}" ${sent||iss.length?'disabled':''}>Confirm</button><button class="btn2" data-act="sp-edit" data-i="${i}" ${sent?'disabled':''}>Edit</button></div>`}
+ $('#drawer').innerHTML=h;$('#drawer').hidden=false;$('#ov').hidden=false}
+document.addEventListener('click',e=>{const rs=e.target.closest('tr[data-sale]');if(rs){srOpenSale(rs.dataset.sale);return}const rt=e.target.closest('tr[data-ret]');if(rt){srOpenReturn(rt.dataset.ret);return}const a=e.target.closest('[data-act]'),tr=e.target.closest('tr[data-i]');if(tr&&!a){spSelect(+tr.dataset.i);return}if(!a)return;const act=a.dataset.act;if(act=='sr-retry'){e.preventDefault();cache.clear();go('sales')}else if(act=='calc'){e.preventDefault();spRun()}
+ else if(act=='sf'){SP.f.status=SP.f.status==a.dataset.v?'':a.dataset.v;S.pg=S.pg||{};S.pg.sp=1;go('smart')}else if(act=='close'||e.target.id=='ov'){$('#drawer').hidden=true;$('#ov').hidden=true}
+ else if(act=='chk')chkNow();});
+$('#ov').onclick=()=>{$('#drawer').hidden=true;$('#ov').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#modal').hidden)$('#modal').hidden=true;else{$('#drawer').hidden=true;$('#ov').hidden=true}}});
+document.addEventListener('input',e=>{const i=e.target.id;if(i=='expd'){S.expDays=+e.target.value;S.pg={};go('inventory');return}if(i=='expinc'){S.incExp=e.target.checked;S.pg={};go('inventory');return}if(i=='sps')SP.f.status=e.target.value;else if(i=='spu')SP.f.sup=e.target.value;else return;S.pg=S.pg||{};S.pg.sp=1;$('#sptab').innerHTML=spTable()});
+
+
+/* ---------- DATA ACCESS: n8n webhooks ---------- */
+const CHK={busy:false,at:null,msg:'',ok:false};
+function roleOf(rows){const v=rows.flatMap(x=>Object.values(x).map(y=>String(y).toLowerCase()));return v.some(x=>C.roles.manager.includes(x))?'manager':v.some(x=>C.roles.staff.includes(x))?'staff':null}
+async function requestJSON(url,{method='POST',body,timeoutMs,headers}={}){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),timeoutMs||30000);
+ try{const r=await fetch(url,{method,signal:ctl.signal,headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),...(API_CONFIG.sendUserToken&&token?{'X-User-Token':token}:{}),...(headers||{})},body:body!==undefined?JSON.stringify(body):undefined});
+  const txt=await r.text();let data=txt;try{data=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok)throw new Error(`The workflow returned HTTP ${r.status}.`+(r.status==404?' Check that the workflow is active and that you used its production URL.':''));return data}
+ catch(e){throw new Error(e.name=='AbortError'?'The workflow took too long to respond.':e.message=='Failed to fetch'?'Could not reach the workflow. Check its webhook URL and CORS settings.':e.message)}finally{clearTimeout(t)}}
+const postJSON=(url,body,o={})=>requestJSON(url,{...o,method:'POST',body});
+async function apiRequest(name,{query,body}={}){const ep=API_CONFIG.endpoints[name];if(!ep||!ep.url)throw new Error('This data source is not connected yet.');let url=ep.url;if(query){const u=new URL(url);Object.entries(query).forEach(([k,v])=>u.searchParams.set(k,v));url=u.href}
+ return requestJSON(url,{method:ep.method||'GET',body,timeoutMs:API_CONFIG.timeoutMs,headers:API_CONFIG.headers})}
+function apiGet(name,o={}){const key='api:'+name+JSON.stringify(o.query||{}),c=cache.get(key);if(c&&Date.now()-c.at<30000)return c.p;const p=apiRequest(name,o);cache.set(key,{at:Date.now(),p});p.catch(()=>cache.delete(key));return p}
+const callWebhook=(name,payload={})=>apiRequest(name,{body:{...payload,user:{id:USER?.id,email:USER?.email,role:ROLE}}});
+async function chkNow(){CHK.busy=true;CHK.msg='';go('inventory');
+ try{await apiRequest('inventoryRefresh');CHK.ok=true;CHK.msg='Alerts check finished. New alerts will appear in the notifications bell.'}
+ catch(e){CHK.ok=false;CHK.msg='The alerts check failed: '+e.message}
+ cache.clear();try{await buildAlerts()}catch(e){}CHK.at=new Date();CHK.busy=false;go('inventory')}
+const AL={rows:null,error:null};
+const alRows=raw=>{if(raw==null||raw==='')return[];if(Array.isArray(raw)){const f=raw[0];if(raw.length==1&&f&&typeof f=='object'){const a=Object.values(f).find(Array.isArray);if(a)return a}return raw}if(typeof raw=='object')return Object.values(raw).find(Array.isArray)||[raw];throw new Error('The alerts workflow returned an unexpected format.')};
+async function alLoad(){try{AL.rows=alRows(await apiGet('alertsTable'));AL.error=null}catch(e){AL.rows=null;AL.error=e.message}}
+const alHead=k=>esc(String(k).replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()));
+const alCell=(k,v)=>{if(v==null||v==='')return'—';if(typeof v=='object')return esc(JSON.stringify(v));
+ if(/sever|priority|level|status/i.test(k)){const t=String(v);return badge(t,/crit|high|urgent|expired|out.?of/i.test(t)?'critical':/warn|medium|near|low|pend/i.test(t)?'warning':/ok|resolv|done|closed/i.test(t)?'ok':'info')}
+ if(/(date|_at|time)$/i.test(k)&&!isNaN(new Date(v)))return esc(String(v).length==10?v:new Date(v).toLocaleString('en-GB',{timeZone:C.timeZone}));return esc(v)};
+const alCrit=x=>Object.entries(x).some(([k,v])=>/sever|priority|level/i.test(k)&&/crit|high|urgent/i.test(String(v)));
+V.inventorySB=V.inventory;
+const alType=x=>{const k=Object.keys(x||{}).find(k=>/^alert_?type$|^type$/i.test(k));return k?String(x[k]).toLowerCase():''};
+const alDays=t=>t=='expired'?-1:(m=>m?+m[1]:null)(t.match(/^expiry_(\d+)$/));
+V.inventory=async()=>{const form=API_CONFIG.endpoints.stockAdjustmentForm.url,formBtn=form?`<a class="btn2" href="${esc(form)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Stock Adjustment Form</a>`:'';return(await V.inventorySB()).replace(/(<button class="btn" data-act="chk"[^>]*>.*?<\/button>)/,m=>m+formBtn)};
+
+/* ---------- New sale / New return (POST to n8n) ---------- */
+function rtOpen(id){const it=(SR.items||{})[id]||[];$('#modal').innerHTML=`<div><h3>Return items from sale ${esc(id.slice(0,8))}</h3>${tbl(['Product','Sold','Return qty'],it.map(x=>[esc(x.name),fmt(x.qty),`<input class="rtq" data-id="${esc(x.id)}" type="number" min="0" max="${x.qty}" step="1" value="0" style="width:80px">`]))}
+ <textarea id="rtr" rows="3" placeholder="Reason for the return" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit"></textarea>
+ <div id="rtmsg"></div><div class="btns"><button class="btn2" data-act="cancelm">Cancel</button><button class="btn" id="rtsave" data-act="rt-save" data-sale="${esc(id)}">Submit return</button></div></div>`;$('#modal').hidden=false}
+async function rtSave(id){const m=$('#rtmsg'),btn=$('#rtsave'),reason=$('#rtr').value.trim(),items=[...document.querySelectorAll('.rtq')].map(i=>({sale_item_id:i.dataset.id,quantity:+i.value})).filter(x=>x.quantity>0);
+ if(!items.length||items.some(x=>!Number.isInteger(x.quantity))){m.innerHTML='<div class="note bad">Enter a whole-number quantity for at least one item.</div>';return}
+ if(!reason){m.innerHTML='<div class="note bad">Please write the reason for the return.</div>';return}
+ btn.disabled=true;btn.textContent='Sending…';try{const d=await apiRequest('returnCreate',{body:{requestId:crypto.randomUUID(),sale_id:id,reason,items}});const t=chatText(d)||'Return request submitted.';
+  $('#modal').querySelector('div').innerHTML=`<h3>Return submitted</h3><div class="note good">${esc(t)}</div><div class="btns"><button class="btn" data-act="cancelm" onclick="cache.clear();go('sales')">Done</button></div>`}
+ catch(e){m.innerHTML=`<div class="note bad">${esc(e.message)}</div>`;btn.disabled=false;btn.textContent='Submit return'}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
+ if(k=='rt-open')rtOpen(a.dataset.sale);else if(k=='rt-save')rtSave(a.dataset.sale)});
+const spRoleOk=()=>C.sp.decideRoles.includes(ROLE);
+async function spConfirm(i){const x=SP.items[i];if(!x||SP.busy)return;const d=x.d,m={set innerHTML(h){spMsg(h)}},bs=document.querySelectorAll('[data-act="sp-confirm"],[data-act="sp-edit"]');
+ if(!spRoleOk()){m.innerHTML='<div class="note bad">Your role cannot confirm recommendations.</div>';return}
+ if(spSent(x)){m.innerHTML='<div class="note good">A confirmation was already sent for this recommendation.</div>';return}
+ const iss=spIssues(x);if(iss.length){m.innerHTML=`<div class="note bad">Cannot confirm: ${iss.map(esc).join('; ')}.</div>`;return}
+ if(!confirm(`Confirm ${fmt(spQty(x))} units of ${d.product_name} (${d.currency} ${fmt(spSub(x))})?\nThe manager will be notified by email.`))return;
+ SP.busy=true;bs.forEach(b=>b.disabled=true);
+ try{const name=USER?.name||USER?.email||'';if(!name)throw new Error('Could not determine the signed-in staff name.');
+  const rec={...d};if(x.qty!=null)rec.suggested_quantity=x.qty;   // untouched unless staff edited the quantity
+  const r=await apiRequest('purchasing',{body:{staff_name:name,recommendation:rec}});
+  if(r&&(r.success===false||r.ok===false))throw new Error(r.message||r.error||'The workflow rejected this request.');
+  spMarkSent(x);await go('smart');m.innerHTML='<div class="note good">Confirmation sent. The manager will be notified by email (delivery itself is not confirmed by this page).</div>'}
+ catch(e){m.innerHTML=`<div class="note bad">${esc(e.message)}</div>`;bs.forEach(b=>b.disabled=false)}finally{SP.busy=false}}
+function spEditForm(i){const x=SP.items[i];if(!x)return;const m={set innerHTML(h){spMsg(h)}},box=$('#spedit');if(!box)return;
+ if(!spRoleOk()){m.innerHTML='<div class="note bad">Your role cannot edit recommendations.</div>';return}
+ m.innerHTML='';
+ box.innerHTML=`<div class="card"><h3>Edit quantity</h3><div class="dgrid"><div><span class="k">Quantity (units)</span><input id="speq" type="number" min="1" step="1" value="${esc(spQty(x)??'')}"></div></div><div class="k">The edited quantity updates the subtotal and is what gets sent to the manager. It is kept only until you refresh.</div>${API_CONFIG.endpoints.purchasingEditForm?.url?`<div class="k"><a href="${esc(API_CONFIG.endpoints.purchasingEditForm.url)}" target="_blank" rel="noopener">Open the edit form</a> (opened in a new tab; use this link if it was blocked)</div>`:''}<div class="btns"><button class="btn2" data-act="sp-editcancel" data-i="${i}">Back</button><button class="btn" data-act="sp-save" data-i="${i}">Save changes</button></div></div>`}
+function spSave(i){const x=SP.items[i];if(!x)return;const m={set innerHTML(h){spMsg(h)}},qty=Number($('#speq').value);
+ if(!spRoleOk()){m.innerHTML='<div class="note bad">Your role cannot edit recommendations.</div>';return}
+ if(!Number.isInteger(qty)||qty<=0){m.innerHTML='<div class="note bad">Enter a whole number greater than zero.</div>';return}
+ x.qty=qty===spNum(x.d.suggested_quantity)?null:qty;spOpen(i);go('smart')}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act="sp-confirm"],[data-act="sp-edit"],[data-act="sp-save"],[data-act="sp-editcancel"],[data-act="sp-details"]');if(!a)return;const k=a.dataset.act,i=+a.dataset.i;if(k=='sp-details'){e.preventDefault();SP.sel=i;spOpen(i);const b=$('#spbar');if(b)b.innerHTML=spBar();const t=$('#sptab');if(t)t.innerHTML=spTable()}else if(k=='sp-confirm')spConfirm(i);else if(k=='sp-edit'){SP.sel=i;const f=API_CONFIG.endpoints.purchasingEditForm?.url;if(f)window.open(f,'_blank','noopener');spOpen(i);spEditForm(i)}else if(k=='sp-save')spSave(i);else $('#spedit').innerHTML=''});
+
+/* ================= SALES & RETURNS: n8n workflow "Nour-Sales and Returns" =================
+   Three layers: (1) fetch: apiGet() above; (2) normalise: srSales / srReturns / srItems (only fields the workflow returns);
+   (3) render: V.sales, srOpenSale, srOpenReturn. */
+const SR_LIMIT=100,SR_PENDING='pending_review',SR={sales:[],returns:[]}; // SR_LIMIT must match the LIMIT in the workflow's "Get Sales History" query
+const srNum=v=>{const n=Number(v);return v!==null&&v!==''&&v!==undefined&&Number.isFinite(n)?n:null};
+const srList=raw=>raw==null||raw===''?[]:Array.isArray(raw)?raw:typeof raw=='object'?[raw]:null;
+function srSales(raw){const r=raw&&Array.isArray(raw.sales)?raw.sales:srList(raw);if(!r)throw new Error('The sales workflow returned an unexpected format.');
+ return r.filter(x=>x&&x.sale_id&&!isNaN(new Date(x.created_at))).map(x=>({id:String(x.sale_id),status:x.status,pay:x.payment_method,subtotal:srNum(x.subtotal),discount:srNum(x.discount_amount),total:srNum(x.total_amount),date:x.created_at})).sort((a,b)=>new Date(b.date)-new Date(a.date))}
+function srReturns(raw){const r=Array.isArray(raw)&&raw.length==1&&raw[0]&&Array.isArray(raw[0].returns)?raw[0].returns:raw&&Array.isArray(raw.returns)?raw.returns:Array.isArray(raw)?raw:raw==null||raw===''?[]:null;if(!r)throw new Error('The returns workflow returned an unexpected format.');
+ return r.filter(x=>x&&x.return_id&&!isNaN(new Date(x.created_at))).map(x=>{const items=(Array.isArray(x.items)?x.items:[]).map(i=>({name:i.product_name,product:i.product_id,batch:i.batch_id,qty:srNum(i.quantity)??0,review:i.review_status}));
+  return{id:String(x.return_id),sale:x.sale_id,type:x.return_type,status:String(x.status??''),reason:String(x.reason??'').trim(),date:x.created_at,reviewed:x.reviewed_at,items,qty:sum(items,i=>i.qty)}}).sort((a,b)=>new Date(b.date)-new Date(a.date))}
+function srItems(raw){const r=srList(raw);if(!r)throw new Error('The sale-details workflow returned an unexpected format.');return r.filter(x=>x&&x.sale_item_id).map(x=>({id:x.sale_item_id,name:x.product_name,qty:srNum(x.quantity_sold)}))}
+async function srLoad(name,norm,o){try{return{rows:norm(await apiGet(name,o))}}catch(e){return{error:e.message}}}
+function srTop(o,n=5){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);if(e.length<=n+1)return o;const t=Object.fromEntries(e.slice(0,n));t['Other']=sum(e.slice(n),x=>x[1]);return t}
+function srDrawer(key,h){const d=$('#drawer');d.dataset.sr=key;d.innerHTML=`<div class="btns" style="justify-content:space-between;margin:0 0 10px"><h3 style="margin:0">${h}</h3><button class="btn2" data-act="close">Close</button></div>`+'<div id="srbody"></div>';d.hidden=false;$('#ov').hidden=false}
+const srFill=(key,html)=>{if($('#drawer').dataset.sr==key&&$('#srbody'))$('#srbody').innerHTML=html};
+async function srOpenSale(id){const s=SR.sales.find(x=>x.id==id);if(!s)return;srDrawer(id,`Sale ${esc(id.slice(0,8))}`);
+ const dl=(a,b)=>`<div><span class="k">${a}</span><b>${b}</b></div>`,box=h=>{if($('#drawer').dataset.sr==id&&$('#sritems'))$('#sritems').innerHTML='<h3>Items sold</h3>'+h};
+ srFill(id,`<div class="dgrid">${dl('Date',esc(new Date(s.date).toLocaleString('en-GB',{timeZone:C.timeZone})))}${dl('Payment',esc(s.pay))}${dl('Subtotal',fmt(s.subtotal))}${dl('Discount',fmt(s.discount))}${dl('Total',fmt(s.total))}${dl('Status',esc(s.status))}</div><div class="k">Sale ID: ${esc(id)}</div><div class="card" id="sritems" style="margin-top:12px"><h3>Items sold</h3><div class="load">Loading items…</div></div>`);
+ try{const it=srItems(await apiGet('saleDetails',{query:{sale_id:id}}));SR.items=SR.items||{};SR.items[id]=it;box(tbl(['Product','Quantity sold'],it.map(x=>[esc(x.name),fmt(x.qty)]),'No items were returned for this sale.')+(it.length?`<div class="btns"><button class="btn" data-act="rt-open" data-sale="${esc(id)}">Create return</button></div>`:''))}
+ catch(e){box(`<div class="note bad">Items could not be loaded: ${esc(e.message)}</div>`)}}
+function srOpenReturn(id){const r=SR.returns.find(x=>x.id==id);if(!r)return;srDrawer(id,`Return ${esc(id.slice(0,8))}`);const dl=(a,b)=>`<div><span class="k">${a}</span><b>${b}</b></div>`,tz={timeZone:C.timeZone};
+ srFill(id,`<div class="dgrid">${dl('Requested',esc(new Date(r.date).toLocaleString('en-GB',tz)))}${dl('Status',stBadge(r.status))}${dl('Type',esc(r.type||'—'))}${dl('Reviewed',r.reviewed?esc(new Date(r.reviewed).toLocaleString('en-GB',tz)):'Not yet')}${dl('Total quantity',fmt(r.qty))}</div><div class="card"><h3>Reason</h3>${esc(r.reason||'No reason given')}</div><div class="k" title="${esc(r.sale)}">Original sale: ${esc(r.sale||'—')}</div>
+ <div class="card" style="margin-top:12px"><h3>Returned items</h3>${tbl(['Product','Batch','Quantity','Review status'],r.items.map(i=>[esc(i.name||i.product||'—'),esc(i.batch||'—'),fmt(i.qty),i.review?stBadge(String(i.review)):'—']),'No items were returned for this return.')}</div>`)}
+
+/* ---------- CHATBOT: its own webhook, state and UI ---------- */
+const CHAT={busy:false,msgs:[],session:null,employee:'',mode:'auto'},botsFor=()=>Object.entries(CHATBOT.bots).filter(([k,b])=>b.url&&b.roles.includes(ROLE)),chatReady=()=>botsFor().length>0;
+const HR_RE=/\b(hr|leave|vacation|sick|salary|payroll|payslip|attendance|shift|overtime|bonus|insurance|resign|employee)\b|اجاز|إجاز|مرتب|راتب|حضور|انصراف|وردي|تأمين|موارد بشرية/i;
+const chatPick=t=>{const av=botsFor().map(x=>x[0]);if(CHAT.mode!='auto'&&av.includes(CHAT.mode))return CHAT.mode;if(av.length==1)return av[0];return HR_RE.test(t)?'hr':'ops'};
+const chatText=d=>{if(Array.isArray(d))d=d[0];if(d&&typeof d=='object')d=d.output??d.text??d.response??d.message??d.answer??d.reply;return typeof d=='string'&&d.trim()?d.trim():null};
+function chatBarRender(){const av=botsFor(),o=av.length>1?[['auto','Auto'],...av.map(([k,b])=>[k,b.label])]:[];
+ $('#chbots').innerHTML=o.map(([k,l])=>`<button type="button" class="bt ${CHAT.mode==k?'on':''}" data-bot="${k}">${esc(l)}</button>`).join('')}
+function chatRender(){const hi=chatReady()?'Hello! Ask me about HR (leave, attendance, payroll) or operations (stock, expiry, sales).':'The assistant is not connected yet.',L=CHAT.msgs.length?CHAT.msgs:[{r:'bot',t:hi}];
+ const box=$('#chatlog');box.innerHTML=L.map(m=>`<div class="cm ${m.r}${m.err?' er':''}">${m.from?`<div class="cl">${esc(m.from)}</div>`:''}${esc(m.t)}</div>`).join('')+(CHAT.busy?'<div class="cm bot typing">Thinking…</div>':'');box.scrollTop=box.scrollHeight;
+ $('#chatin').disabled=$('#chatsend').disabled=!chatReady()||CHAT.busy}
+async function chatSend(text){text=text.trim();if(!text||CHAT.busy||!chatReady())return;const b=CHATBOT.bots[chatPick(text)];CHAT.msgs.push({r:'me',t:text});CHAT.busy=true;chatRender();
+ try{const d=await postJSON(b.url,{message:text,session_id:CHAT.session,employee_number:CHAT.employee,email:USER?.email||'',role:ROLE},{timeoutMs:CHATBOT.timeoutMs,headers:CHATBOT.headers}),t=chatText(d);
+  if(!t)throw new Error('The assistant returned an empty response.');CHAT.msgs.push({r:'bot',t,from:b.label+' assistant'})}
+ catch(e){CHAT.msgs.push({r:'bot',t:'Sorry, I could not get an answer from the '+b.label+' assistant. '+e.message,err:true,from:b.label+' assistant'})}
+ CHAT.busy=false;chatRender();$('#chatin').focus()}
+async function loadProfile(){if(!AUTH.enabled)return;try{const r=(await all(`employees?auth_user_id=eq.${USER.id}&select=employee_number`))[0]||{};CHAT.employee=r.employee_number!=null?String(r.employee_number):''}catch(e){}}
+$('#chtitle').textContent=CHATBOT.title;
+$('#chatbtn').onclick=()=>{const c=$('#chat');c.hidden=!c.hidden;if(!c.hidden){chatBarRender();chatRender();$('#chatin').focus()}};
+$('#chbots').onclick=e=>{const b=e.target.closest('[data-bot]');if(b){CHAT.mode=b.dataset.bot;chatBarRender()}};
+$('#chatx').onclick=()=>{$('#chat').hidden=true};
+$('#chatf').onsubmit=e=>{e.preventDefault();const i=$('#chatin'),v=i.value;i.value='';chatSend(v)};
+
+/* ---------- shell ---------- */
+const FL={overview:'d',sales:'ds',inventory:'p',reports:'',smart:''};
+function filters(){const o=FL[cur],P=PR.map(p=>`<option value="${esc(p.id)}" ${S.prod==p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+ $('#filters').innerHTML=(o.includes('d')?`<select id="fpre">${[['1','Today'],['7','Last 7 days'],['14','Last 14 days'],['30','Last 30 days'],['mtd','Month to date'],['custom','Custom']].map(([v,l])=>`<option value="${v}" ${S.pre==v?'selected':''}>${l}</option>`).join('')}</select>`+(S.pre=='custom'?`<input type="date" id="ff" value="${range()[0]}"><input type="date" id="ft" value="${range()[1]}">`:''):'')
+ +(o.includes('p')&&ok('products')?`<select id="fp"><option value="">All products</option>${P}</select>`:'')
+ +(o.includes('s')?`<select id="fs"><option value="">${cur=='sales'?'All return statuses':'All statuses'}</option>${(S.seen||[]).map(s=>`<option ${S.status==s?'selected':''}>${esc(s)}</option>`).join('')}</select>`:'')}
+$('#filters').onchange=e=>{const i=e.target.id;if(i=='fpre')S.pre=e.target.value;if(i=='ff')S.from=e.target.value;if(i=='ft')S.to=e.target.value;if(i=='fp')S.prod=e.target.value;if(i=='fs')S.status=e.target.value;go(cur)};
+$('#view').onchange=e=>{const i=e.target.id;if(i=='rt')R.type=e.target.value;else if(i=='rf')R.from=e.target.value;else if(i=='re')R.end=e.target.value;else return;go('reports')};
+$('#view').onclick=e=>{const tr=e.target.closest('tr[data-d]');if(tr){R.type='daily';R.end=tr.dataset.d;go('reports')}};
+async function go(v){if(!canSee(v)){$('#view').innerHTML='<div class="card err"><b>You do not have access to this section.</b></div>';return}cur=v;$('#panel').hidden=true;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==v));
+ $('#view').innerHTML='<div class="load">Loading data…</div>';
+ try{$('#view').innerHTML=await V[v]();$('#view').classList.toggle('big',v=='inventory');if(ROLE!='manager')document.querySelectorAll('#view .card h3').forEach(h=>{if(/Data connections/.test(h.textContent))h.closest('.card').remove()})}catch(e){$('#view').innerHTML=`<div class="card err"><b>Could not load this page.</b><br>${esc(e.message)}<br><br><button class="btn" onclick="cache.clear();go('${v}')">Try again</button></div>`}
+ filters()}
+async function checkAll(){await Promise.all(Object.entries(M).map(async([k,m])=>{if(!m)return;try{await all(`${m.t}?select=${cols(k)}&limit=1`);ST[k]=true}catch(e){ST[k]=(JSON.parse(e.message.match(/\{.*\}/s)?.[0]||'{}').message)||e.message}}))}
+async function start(email){CHAT.session=crypto.randomUUID();$('#chatbtn').hidden=false;loadProfile();$('#login').hidden=true;$('#app').hidden=false;$('#user').textContent=AUTH.enabled?`${email} · ${ROLE}`:`DEV MODE · sign-in off · ${ROLE}`;
+ $('#date').textContent=new Date().toLocaleDateString('en-GB',{timeZone:C.timeZone,weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('#nav').innerHTML=navHTML();$('#nav').onclick=e=>{const a=e.target.closest('a');if(a){if(a.dataset.v=='smart'&&cur!='smart'&&!SP.busy){SP.loaded=false;SP.err=null}go(a.dataset.v)}};
+ $('#bell').innerHTML=ico(BELL);$('#bell').onclick=bellPanel;
+ await checkAll();if(ok('products'))PR=(await rows('products')).map(p=>({id:g('products',p,'id'),name:g('products',p,'name')})).sort((a,b)=>String(a.name).localeCompare(b.name));
+ await buildAlerts();go('overview')}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';try{
+ const r=await fetch(C.supabaseUrl+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:C.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('#em').value,password:$('#pw').value})});
+ const d=await r.json();if(!r.ok)throw new Error(d.error_description||d.msg||'Sign-in failed. Check the email and password.');token=d.access_token;USER={id:d.user.id,email:d.user.email,name:d.user.user_metadata?.full_name||d.user.user_metadata?.name||''};
+ const rl=await all(`user_roles?user_id=eq.${d.user.id}&select=*`);ROLE=roleOf(rl);
+ if(!ROLE){token=null;throw new Error('This account has no dashboard role. Ask a manager to assign one.')}
+ start(d.user.email)}catch(x){$('#lerr').textContent=x.message}};
+if(!AUTH.enabled){USER={id:AUTH.devUser.id,email:AUTH.devUser.email};ROLE=AUTH.devUser.role;start(USER.email)}
+</script></body></html>
