@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MedFlow · Pharmacy demo</title>
+<link rel="stylesheet" href="/brand/theme.css">
+<body class="store"><a class="skip" href="#catalog">Skip to products</a>
+<header class="top"><a class="brand" href="/"><i class="brand-icon"></i><span>Med<b>Flow</b></span></a><nav class="actions" aria-label="Account"><button id="open-cart">Cart (0)</button><!-- dashboard-link --></nav></header>
+<main><section class="hero storefront-hero"><div class="hero-copy"><h1>Your pharmacy<br>counter<span>.</span></h1><p>Find a product, check availability, and manage your order.</p></div>
+<div class="hero-art" aria-hidden="true"></div></section>
+<section id="catalog" class="catalog-section"><div class="catalog-heading"><div><h2>Bright Care products</h2><p id="catalog-count" aria-live="polite"></p></div><label class="search-box"><span class="sr-only">Search by product name</span><input type="search" id="search" placeholder="Search by product name"></label></div>
+<div class="catalog-tools"><div class="filter-bar" aria-label="Availability"><button id="all" aria-pressed="true">All products</button><button id="available" aria-pressed="false">In stock</button></div><button id="open-return" type="button">Return an item</button></div>
+<div id="items"></div><p id="cart-note" role="status"></p><button id="more" hidden>Show more products</button></section></main>
+<button id="chat-launch" aria-label="Open customer assistant" aria-controls="chat-panel" aria-expanded="false" title="Ask MedFlow"><i class="brand-icon"></i><span aria-hidden="true">•••</span></button>
+<dialog id="chat-panel" aria-labelledby="assistant-title"><div class="chat-head"><i class="brand-icon"></i><div><small>MedFlow</small><h2 id="assistant-title">Customer assistant</h2></div><button id="chat-close" aria-label="Close chat">×</button></div>
+<div class="chat" id="chat" role="log" aria-live="polite"><p>Hi! Which product can I help you find?</p></div><p id="chat-status" role="status"></p><form id="ask"><input id="message" aria-label="Message" maxlength="2000" required placeholder="Ask about a product"><button class="primary">Send</button></form></dialog>
+<dialog id="cart" aria-labelledby="cart-title"><h2 id="cart-title">Your cart</h2><div id="cart-lines"></div><strong id="total"></strong><p>Payment method: Cash</p><button class="primary" id="buy">Buy</button><p role="status" id="buy-status"></p><form method="dialog"><button>Continue shopping</button></form></dialog>
+<dialog id="return-dialog" aria-labelledby="return-title"><h2 id="return-title">Return an item</h2>
+<form id="find-return"><label>Receipt return code<input id="return-code" required placeholder="Paste the code from your receipt"></label><button>Find items</button></form>
+<form id="submit-return" hidden><label>Purchased item<select id="return-item" required></select></label>
+<label>Quantity<input id="return-qty" type="number" min="1" step="1" value="1" required></label>
+<label>Reason for return<textarea id="return-reason" maxlength="500" required></textarea></label>
+<button>Request manager review</button></form><p role="status" id="return-status"></p>
+<form method="dialog"><button>Close</button></form></dialog>
+<script>
+const get=id=>document.getElementById(id);
+if (location.protocol === 'file:') location.replace('http://127.0.0.1:3102/demo' + location.search + location.hash);
+const apiRequest = window.medflowPagesRequest || window.fetch.bind(window);
+const demoCheckout = !!window.medflowPagesRequest || location.pathname === '/demo';
+if (demoCheckout) {
+  document.querySelector('.hero-copy p').textContent = window.medflowPagesRequest
+    ? 'Explore Bright Care products. Practice orders and returns are saved in this browser.'
+    : 'Explore Bright Care products, place a practice order, and get a receipt.';
+  document.querySelector('#cart h2').textContent = 'Your demo cart';
+}
+const products = [];
+const quantities = [];
+const money = new Intl.NumberFormat('en-EG', {style:'currency', currency:'EGP'});
+let requestId = crypto.randomUUID();
+let buying = false;
+let onlyAvailable = false;
+let visibleCount = 24;
+function setFilter(value) {
+  onlyAvailable = value;
+  visibleCount = 24;
+  get('all').setAttribute('aria-pressed', String(!value));
+  get('available').setAttribute('aria-pressed', String(value));
+  catalog();
+}
+get('all').onclick = () => setFilter(false);
+get('available').onclick = () => setFilter(true);
+get('more').onclick = () => { visibleCount += 24; catalog(); };
+const chatPanel = get('chat-panel');
+get('chat-launch').onclick = () => {
+  chatPanel.showModal();
+  get('chat-launch').setAttribute('aria-expanded','true');
+  get('message').focus();
+};
+get('chat-close').onclick = () => chatPanel.close();
+chatPanel.onclose = () => {
+  get('chat-launch').setAttribute('aria-expanded','false');
+  get('chat-launch').focus();
+};
+async function loadCatalog() {
+  get('items').textContent = 'Loading inventory…';
+  try {
+    const response = await apiRequest(demoCheckout ? '/demo/products?mode=demo' : '/demo/products');
+    if (!response.ok) throw new Error('Inventory unavailable');
+    const rows = await response.json();
+    rows.sort((a,b) => Number(b.quantity > 0) - Number(a.quantity > 0) || a.name.localeCompare(b.name, 'en', {sensitivity:'base'}) || a.description.localeCompare(b.description));
+    const cart = new Map(products.map((product, i) => [product[4], quantities[i]]));
+    products.length = quantities.length = 0;
+    let adjusted = false;
+    for (const row of rows) {
+      products.push([row.name, row.description, row.quantity, row.price == null ? null : Number(row.price), row.id]);
+      const requested = cart.get(row.id) || 0;
+      const quantity = Math.min(requested, row.quantity || 0);
+      if (requested !== quantity) adjusted = true;
+      quantities.push(quantity);
+      cart.delete(row.id);
+    }
+    if (adjusted || [...cart.values()].some(Boolean)) {
+      requestId = crypto.randomUUID();
+      get('buy-status').textContent = 'Availability changed. Your cart now contains only the units available to buy.';
+    }
+    get('open-cart').textContent = 'Cart (' + quantities.reduce((sum, qty) => sum + qty, 0) + ')';
+    renderCart();
+    catalog();
+  } catch {
+    get('items').textContent = 'Live inventory is unavailable. ';
+    get('items').append(makeButton('Retry', loadCatalog));
+  }
+}
+function makeButton(label, action, disabled = false) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.disabled = disabled;
+  button.onclick = action;
+  return button;
+}
+function changeQuantity(index, amount) {
+  if (buying) return;
+  requestId = crypto.randomUUID();
+  get('buy-status').textContent = '';
+  const [name, , stock] = products[index];
+  quantities[index] = Math.min(stock, Math.max(0, quantities[index] + amount));
+  get('cart-note').textContent = quantities[index]
+    ? name + ' in cart: ' + quantities[index]
+    : name + ' removed from cart.';
+  get('open-cart').textContent = 'Cart (' + quantities.reduce((sum, qty) => sum + qty, 0) + ')';
+  catalog();
+  renderCart();
+}
+function catalog() {
+  const term = get('search').value.trim().toLowerCase();
+  const items = get('items');
+  items.replaceChildren();
+  let matches = 0;
+  products.forEach(([name, section, stock], index) => {
+    if (!name.toLowerCase().includes(term) || (onlyAvailable && !(stock > 0))) return;
+    if (++matches > visibleCount) return;
+    const card = document.createElement('article');
+    card.className = stock > 0 ? 'product' : 'product off';
+    card.innerHTML = '<div class="details"><h3></h3><small></small><strong></strong><span class="availability"></span></div>';
+    const price = products[index][3];
+    card.querySelector('strong').textContent = Number.isFinite(price) ? money.format(price) : 'Price unavailable';
+    card.querySelector('h3').textContent = name;
+    card.querySelector('small').textContent = section;
+    card.querySelector('.availability').textContent = stock > 0 ? 'In stock' : 'Out of stock';
+    const add = makeButton(stock && quantities[index] === stock ? 'All in cart' : 'Add to cart',
+      () => {
+        changeQuantity(index, 1);
+        const replacement = get('items').querySelector('[data-index="' + index + '"]');
+        if (replacement && !replacement.disabled) replacement.focus({preventScroll:true});
+        else get('open-cart').focus({preventScroll:true});
+      }, quantities[index] >= stock || !Number.isFinite(price));
+    add.dataset.index = index;
+    add.className = 'primary';
+    if (!stock) add.textContent = 'Unavailable';
+    else if (quantities[index] && quantities[index] < stock) add.textContent = 'Add another (' + quantities[index] + ' in cart)';
+    add.setAttribute('aria-label', 'Add ' + name + ' to cart');
+    card.lastElementChild.append(add);
+    items.append(card);
+  });
+  get('catalog-count').textContent = matches + (matches === 1 ? ' product' : ' products');
+  get('more').hidden = matches <= visibleCount;
+  if (!items.childElementCount) items.textContent = onlyAvailable && !term ? 'No products currently have sellable stock.' : 'No matching products.';
+}
+function renderCart() {
+  const lines = get('cart-lines');
+  lines.replaceChildren();
+  products.forEach(([name, , stock], index) => {
+    const qty = quantities[index];
+    if (!qty) return;
+    const row = document.createElement('section');
+    row.className = 'cart-line';
+    row.innerHTML = '<h3></h3><div class="controls"></div>';
+    row.firstElementChild.textContent = name;
+    const less = makeButton('−', () => changeQuantity(index, -1));
+    const more = makeButton('+', () => changeQuantity(index, 1), qty === stock);
+    less.setAttribute('aria-label', 'Decrease ' + name + ' quantity');
+    more.setAttribute('aria-label', 'Increase ' + name + ' quantity');
+    const count = document.createElement('output');
+    count.textContent = qty;
+    row.lastElementChild.append(less, count, more, makeButton('Remove', () => changeQuantity(index, -qty)));
+    lines.append(row);
+  });
+  get('total').textContent = 'Total: ' + money.format(products.reduce((sum, product, i) => sum + (product[3] || 0) * quantities[i], 0));
+  get('buy').disabled = buying || !lines.childElementCount;
+  if (!lines.childElementCount) lines.innerHTML = '<p>Your cart is empty.</p>';
+}
+get('open-cart').onclick = () => { renderCart(); get('cart').showModal(); };
+get('buy').onclick = async () => {
+  if (buying) return;
+  const items = products.flatMap((p,i) => quantities[i] ? [{product_id:p[4], quantity:quantities[i]}] : []);
+  if (!items.length) return;
+  buying = true;
+  get('buy').disabled = true;
+  get('buy-status').textContent = 'Submitting sale…';
+  try {
+    const response = await apiRequest(demoCheckout ? '/demo/buy' : '/buy', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({requestId,items}) });
+    const result = await response.json();
+    if (!response.ok || !result.saleId) {
+      get('buy-status').textContent = result.message || 'No receipt was returned. Retry with the same cart.';
+      if (response.status === 409) await loadCatalog();
+      return;
+    }
+    get('buy-status').textContent = (result.demo ? 'Demo purchase confirmed. Receipt ' : 'Purchase confirmed. Receipt ') + result.saleId;
+    if (result.returnCode) {
+      const label = document.createElement('label');
+      label.textContent = 'Save this return code';
+      const field = document.createElement('input');
+      field.readOnly = true;
+      field.value = result.returnCode;
+      field.onfocus = () => field.select();
+      label.append(field);
+      const copy = makeButton('Copy return code', async () => {
+        try {
+          await navigator.clipboard.writeText(field.value);
+          copy.textContent = 'Copied';
+        } catch {
+          field.focus();
+          field.select();
+          copy.textContent = 'Code selected — copy manually';
+        }
+      });
+      get('buy-status').append(label, copy);
+      get('return-code').value = result.returnCode;
+    }
+    quantities.fill(0);
+    products.length = quantities.length = 0;
+    requestId = crypto.randomUUID();
+    get('open-cart').textContent = 'Cart (0)';
+    get('cart-note').textContent = '';
+    await loadCatalog();
+  } catch {
+    get('buy-status').textContent = 'Purchase could not be confirmed. You can retry with the same cart.';
+  } finally {
+    buying = false;
+    renderCart();
+  }
+};
+get('search').value = new URLSearchParams(location.search).get('q') || '';
+get('search').oninput = () => { visibleCount = 24; catalog(); };
+loadCatalog();
+get('open-return').onclick = () => get('return-dialog').showModal();
+const findReturn = get('find-return');
+const submitReturn = get('submit-return');
+let returnRequestId;
+get('return-code').oninput = () => { submitReturn.hidden = true; get('return-status').textContent = ''; };
+get('return-item').onchange = () => {
+  get('return-qty').max = get('return-item').selectedOptions[0].dataset.remaining;
+  get('return-qty').value = 1;
+};
+submitReturn.oninput = () => { returnRequestId = crypto.randomUUID(); };
+async function handleReturn(event) {
+  event.preventDefault();
+  const lookup = event.currentTarget === findReturn;
+  const codeField = get('return-code');
+  const buttons = [findReturn.querySelector('button'),submitReturn.querySelector('button')];
+  if (buttons[0].disabled) return;
+  buttons.forEach(button => { button.disabled = true; });
+  codeField.readOnly = true;
+  if (lookup) submitReturn.hidden = true;
+  const payload = { code: codeField.value.trim() };
+  if (!lookup) Object.assign(payload, { itemId: get('return-item').value, requestId: returnRequestId,
+    quantity: get('return-qty').valueAsNumber, reason: get('return-reason').value.trim() });
+  get('return-status').textContent = lookup ? 'Finding eligible items…' : 'Submitting request…';
+  try {
+    const response = await apiRequest(lookup ? '/returns/items' : '/returns/request', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Return service unavailable.');
+    if (lookup) {
+      const select = get('return-item');
+      select.replaceChildren();
+      for (const item of data.items) {
+        const option = new Option(item.name + ' · ' + item.remaining + ' eligible', item.id);
+        option.dataset.remaining = item.remaining;
+        select.add(option);
+      }
+      submitReturn.hidden = !data.items.length;
+      if (data.items.length) select.onchange();
+      returnRequestId = crypto.randomUUID();
+      get('return-status').textContent = data.items.length ? '' : 'This receipt has no items left to return.';
+    } else {
+      submitReturn.hidden = true;
+      get('return-reason').value = '';
+      get('return-status').textContent = (data.demo ? 'Demo return recorded. Reference: ' : 'Pending manager review. Return reference: ') + data.returnId;
+    }
+  } catch (error) {
+    get('return-status').textContent = error.message;
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+    codeField.readOnly = false;
+  }
+}
+findReturn.onsubmit = submitReturn.onsubmit = handleReturn;
+const chatSession = crypto.randomUUID();
+function post(text, className) {
+  const bubble = document.createElement('p');
+  bubble.className = className;
+  bubble.dir = 'auto';
+  bubble.style.whiteSpace = 'pre-wrap';
+  bubble.textContent = text;
+  get('chat').append(bubble);
+  get('chat').scrollTop = get('chat').scrollHeight;
+}
+get('ask').onsubmit = async event => {
+  event.preventDefault();
+  const input = get('message');
+  const send = get('ask').querySelector('button');
+  const message = input.value.trim();
+  if (send.disabled || !message) return;
+  send.disabled = true;
+  input.value = '';
+  post(message, 'you');
+  get('chat-status').textContent = 'Waiting for a reply…';
+  try {
+    const response = await apiRequest('/demo/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId: chatSession, message })
+    });
+    if (!response.ok) throw new Error('Chat unavailable');
+    const { reply } = await response.json();
+    post(reply, 'assistant');
+    get('chat-status').textContent = '';
+  } catch {
+    get('chat-status').textContent = 'Could not get a reply. Please try again.';
+    if (!input.value) input.value = message;
+  } finally {
+    send.disabled = false;
+  }
+};
+</script></html>
