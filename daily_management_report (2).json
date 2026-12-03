@@ -1,0 +1,321 @@
+{
+  "name": "Lojain_daily_management_report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 23 * * *"
+            }
+          ]
+        }
+      },
+      "id": "2596aa83-7170-4e4e-b7e5-a0450615f0fc",
+      "name": "Schedule 23:30 Cairo",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4ad46ffb-a6ea-41a3-9eef-bd7b3e5202f6",
+              "name": "report_date",
+              "value": "={{ $json.report_date || $now.setZone('Africa/Cairo').toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9ff1b47e-cd72-479e-bd85-2dcf12ece4f6",
+      "name": "Resolve report date1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        544,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "with d as (\n  select $1::date as day,\n         (now() at time zone 'Africa/Cairo')::date as today\n),\nvalid_sales as (\n  select s.sale_id, s.total_amount\n  from sales s cross join d\n  where s.cancelled_at is null\n    and s.status not in ('cancelled','pending','failed','rejected')\n    and (s.created_at at time zone 'Africa/Cairo')::date = d.day\n),\nsales_cte as (\n  select count(*) as sales_count, coalesce(sum(total_amount),0) as revenue from valid_sales\n),\nrefund_cte as (\n  select coalesce(sum(ri.quantity * si.unit_selling_price),0) as refunds\n  from returns r\n  join return_items ri on ri.return_id = r.return_id\n  join sale_items si on si.sale_item_id = ri.sale_item_id\n  cross join d\n  where r.sale_id is not null\n    and r.status = 'approved'\n    and (coalesce(r.reviewed_at, r.created_at) at time zone 'Africa/Cairo')::date = d.day\n),\npurchase_cte as (\n  select coalesce(sum(ri.quantity_received * coalesce(ri.invoiced_unit_cost, poi.unit_cost)),0) as spending\n  from receipts rc\n  join receipt_items ri on ri.receipt_id = rc.receipt_id\n  join purchase_order_items poi on poi.purchase_order_item_id = ri.purchase_order_item_id\n  cross join d\n  where (rc.received_at at time zone 'Africa/Cairo')::date = d.day\n),\ncogs_cte as (\n  select coalesce(sum(sib.quantity * b.unit_cost),0) as cogs,\n         count(*) filter (where b.unit_cost is null) as missing_cost\n  from valid_sales vs\n  join sale_items si on si.sale_id = vs.sale_id\n  join sale_item_batches sib on sib.sale_item_id = si.sale_item_id\n  join batches b on b.batch_id = sib.batch_id\n),\nstock_cte as (\n  select p.product_id,\n         coalesce(sum(bs.quantity_on_hand) filter (\n           where b.expiry_date >= d.today\n             and b.status::text not in ('expired','quarantined','quarantine')),0) as available\n  from products p\n  cross join d\n  left join batches b on b.product_id = p.product_id\n  left join batch_stock bs on bs.batch_id = b.batch_id\n  where p.active\n  group by p.product_id\n),\nlow_cte as (\n  select count(*) as low_stock from stock_cte\n  where available <= (select value::int from report_settings where key = 'low_stock_threshold')\n),\nexpiry_cte as (\n  select count(*) as expiry_risk\n  from batches b\n  join batch_stock bs on bs.batch_id = b.batch_id\n  cross join d\n  where bs.quantity_on_hand > 0\n    and b.expiry_date <= d.today + (select value::int from report_settings where key = 'expiry_window_days')\n),\npo_cte as (\n  select count(*) as open_pos from purchase_orders\n  where status::text in ('approved','ordered','partially_received')\n)\ninsert into daily_reports\n  (report_date, sales_count, sales_revenue, refunds, net_sales, purchase_spending,\n   gross_profit, low_stock_count, expiry_risk_count, open_po_count, generated_at)\nselect d.day, sc.sales_count, sc.revenue, rf.refunds, sc.revenue - rf.refunds, pc.spending,\n       case when cg.missing_cost > 0 then null else sc.revenue - rf.refunds - cg.cogs end,\n       lc.low_stock, ec.expiry_risk, po.open_pos, now()\nfrom d, sales_cte sc, refund_cte rf, purchase_cte pc, cogs_cte cg, low_cte lc, expiry_cte ec, po_cte po\non conflict (report_date) do update set\n  sales_count = excluded.sales_count, sales_revenue = excluded.sales_revenue,\n  refunds = excluded.refunds, net_sales = excluded.net_sales,\n  purchase_spending = excluded.purchase_spending, gross_profit = excluded.gross_profit,\n  low_stock_count = excluded.low_stock_count, expiry_risk_count = excluded.expiry_risk_count,\n  open_po_count = excluded.open_po_count, generated_at = now()\nreturning *;",
+        "options": {
+          "queryReplacement": "={{ [$json.report_date] }}"
+        }
+      },
+      "id": "70846b3a-ecd8-4abd-9139-80c07b412715",
+      "name": "Compute and save report1",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        768,
+        672
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "p0hWDdlktGUf0O2f",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aef54885-8756-4e85-9bcb-d0d312e971a1",
+              "name": "report_date",
+              "value": "={{ $('Resolve report date1').item.json.report_date }}",
+              "type": "string"
+            },
+            {
+              "id": "9fc6450f-f221-4291-a858-5223aa26d583",
+              "name": "channel",
+              "value": "telegram",
+              "type": "string"
+            },
+            {
+              "id": "487a5874-8a39-44b6-8b89-d6f03f9b1a4d",
+              "name": "recipient",
+              "value": "-1001714221156",
+              "type": "string"
+            },
+            {
+              "id": "db340718-80a6-4c92-80ba-622b16cd6ea0",
+              "name": "text",
+              "value": "=\n📊 Daily report - {{ $('Resolve report date1').item.json.report_date }}\n\nSales: {{ $json.sales_count }} | Revenue: {{ Number($json.sales_revenue).toFixed(2) }}EGP\n\nReturns: {{ Number($json.refunds).toFixed(2) }} EGP\n\nNet sales: {{ Number($json.net_sales).toFixed(2) }} EGP\n\nGross profit: {{ $json.gross_profit === null ? 'n/a (missing batch cost)' : Number($json.gross_profit).toFixed(2) }}\n\nLow-stock products: {{ $json.low_stock_count }}\n\nExpiry-risk batches: {{ $json.expiry_risk_count }}\n\nOpen purchase orders: {{ $json.open_po_count }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a2d751fe-0573-4311-9dbb-a0eca8969522",
+      "name": "Build message1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        976,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into report_delivery_log (report_date, channel, recipient, status)\nvalues ($1::date, $2, $3, 'pending')\non conflict (report_date, channel, recipient)\ndo update set status = 'pending', error_message = null\n  where report_delivery_log.status = 'failed'\nreturning id, report_date, channel, recipient;",
+        "options": {
+          "queryReplacement": "={{ [$json.report_date, $json.channel, $json.recipient] }}"
+        }
+      },
+      "id": "71ac0191-5878-42c6-be67-8a094da5103f",
+      "name": "Claim delivery (skips duplicates)1",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1200,
+        672
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "p0hWDdlktGUf0O2f",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "-1001714221156",
+        "text": "={{ $('Build message1').item.json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b819c271-1133-4793-956c-6c5b7ac83904",
+      "name": "Send report1",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1424,
+        672
+      ],
+      "webhookId": "a6e0b6bc-a6b1-4266-b7c2-0eb3e442af6b",
+      "credentials": {
+        "telegramApi": {
+          "id": "JV2vHoCYNGW6UAdB",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "projectRef": "lbgeiiqtbnegqrfudsud",
+        "tableId": "report_delivery_log",
+        "filterType": "string",
+        "filterString": "={{ 'report_date=eq.' + $('Build message1').item.json.report_date + '&channel=eq.telegram' }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "sent"
+            },
+            {
+              "fieldId": "sent_at",
+              "fieldValue": "={{ $now.toISO() }}"
+            }
+          ]
+        }
+      },
+      "id": "b2de1c56-b350-4cc6-9857-48ce872bf6a5",
+      "name": "Mark delivery sent1",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        576
+      ],
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "pMmX1AmZBalpuQ5m",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "projectRef": "lbgeiiqtbnegqrfudsud",
+        "tableId": "report_delivery_log",
+        "filterType": "string",
+        "filterString": "={{ 'report_date=eq.' + $('Build message1').item.json.report_date + '&channel=eq.telegram' }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status",
+              "fieldValue": "failed"
+            },
+            {
+              "fieldId": "error_message",
+              "fieldValue": "Telegram send failed - check n8n execution"
+            }
+          ]
+        }
+      },
+      "id": "9e4bce35-1f9c-4bd5-8cc2-0b9f0227abe8",
+      "name": "Mark delivery failed1",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        784
+      ],
+      "credentials": {
+        "supabaseOAuth2Api": {
+          "id": "pMmX1AmZBalpuQ5m",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule 23:30 Cairo": {
+      "main": [
+        [
+          {
+            "node": "Resolve report date1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve report date1": {
+      "main": [
+        [
+          {
+            "node": "Compute and save report1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute and save report1": {
+      "main": [
+        [
+          {
+            "node": "Build message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build message1": {
+      "main": [
+        [
+          {
+            "node": "Claim delivery (skips duplicates)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim delivery (skips duplicates)1": {
+      "main": [
+        [
+          {
+            "node": "Send report1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send report1": {
+      "main": [
+        [
+          {
+            "node": "Mark delivery sent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark delivery failed1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "38064b0e-771f-4faa-a64f-f96ad94f40bb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "025d362d851f56136bb2b8c5d9bbc9b5b1a0de4553cf38ccc17b81b1010f3ce3"
+  },
+  "nodeGroups": [],
+  "id": "TeDwoasKhcvBYHyO",
+  "tags": []
+}
