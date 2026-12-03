@@ -139,7 +139,7 @@ const M={
  products:{t:'dash_products',c:{id:'product_id',name:'name',min:'reorder_level'}},                                 // view: products + inventory_settings
  batches:{t:'batches',c:{id:'batch_id',prod:'product_id',no:'batch_number',exp:'expiry_date',status:'status'}},    // ok
  stock:{t:'batch_stock',c:{id:'batch_id',qty:'quantity_on_hand'}},                                                 // ok
- daily:{t:'daily_reports',c:{date:'report_date',rev:'sales_revenue',ref:'refunds',gp:'gross_profit',low:'low_stock_count',exp:'expiry_risk_count'}}, // ok
+ daily:{t:'daily_reports',c:{date:'report_date',cnt:'sales_count',rev:'sales_revenue',ref:'refunds',net:'net_sales',gp:'gross_profit',low:'low_stock_count',exp:'expiry_risk_count'}}, // ok
  notif:{t:'dash_notifications',c:{id:'notification_id',title:'title',msg:'message',type:'type',date:'created_at',read:'is_read',resolved:'is_resolved'}}   // view over notifications (status='read' -> is_read)
 };
 /* ================================================================ */
