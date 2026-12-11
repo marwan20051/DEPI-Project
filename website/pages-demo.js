@@ -1,7 +1,7 @@
 /* GitHub Pages hosts a practice shop. Its ledger belongs to this browser only. */
 (() => {
   const storageKey = 'medflow:DEPI-Project:practice:v1';
-  const webhook = 'https://tas17.app.n8n.cloud/webhook/cust-bot';
+  const webhook = 'https://tasneem717.app.n8n.cloud/webhook/cust-bot';
   let catalog;
   const fail = (message, status = 400) => Response.json({ message }, { status });
 
