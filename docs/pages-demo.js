@@ -1,7 +1,8 @@
-/* GitHub Pages hosts a practice shop. Its ledger belongs to this browser only. */
+/* GitHub Pages uses live inventory with a browser-local practice ledger. */
 (() => {
   const storageKey = 'medflow:DEPI-Project:practice:v1';
   const webhook = 'https://tasneem717.app.n8n.cloud/webhook/cust-bot';
+  const stockWebhook = 'https://muhannd.app.n8n.cloud/webhook/available-stock';
   let catalog;
   const fail = (message, status = 400) => Response.json({ message }, { status });
 
@@ -18,9 +19,24 @@
     return JSON.parse(localStorage.getItem(storageKey) || '{"sales":[],"returns":[]}');
   }
 
-  function balance(ledger, id) {
-    return 12 - ledger.sales.flatMap(sale => sale.lines)
+  async function availableStock() {
+    const response = await fetch(stockWebhook, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('Stock unavailable');
+    const rows = await response.json();
+    if (!Array.isArray(rows) || !rows.length) throw new Error('Invalid stock response');
+    const stock = new Map();
+    for (const row of rows) {
+      if (typeof row?.product_id !== 'string' || !Number.isSafeInteger(row.available_quantity) ||
+          row.available_quantity < 0 || stock.has(row.product_id)) throw new Error('Invalid stock row');
+      stock.set(row.product_id, row.available_quantity);
+    }
+    return stock;
+  }
+
+  function balance(ledger, stock, id) {
+    const purchased = ledger.sales.flatMap(sale => sale.lines)
       .filter(line => line.product === id).reduce((sum, line) => sum + line.quantity, 0);
+    return Math.max(0, (stock.get(id) ?? 0) - purchased);
   }
 
   function remaining(ledger, line) {
@@ -38,23 +54,29 @@
       const reply = json.reply ?? json.output;
       return typeof reply === 'string' && reply.trim() ? Response.json({reply}) : fail('No reply received.', 502);
     }
-    const rows = await products();
     if (route.startsWith('/demo/products')) {
+      const [rows, stock] = await Promise.all([products(), availableStock()]);
       const ledger = receipts();
-      return Response.json(rows.map(row => ({...row, quantity:balance(ledger,row.id)})));
+      return Response.json(rows.map(row => ({...row, quantity:balance(ledger, stock, row.id)})));
     }
-    return navigator.locks.request(storageKey, () => {
+    return navigator.locks.request(storageKey, async () => {
       const ledger = receipts();
       if (route === '/demo/buy') {
         let sale = ledger.sales.find(row => row.request === data.requestId);
         if (!sale) {
           if (!Array.isArray(data.items) || !data.items.length ||
               new Set(data.items.map(i => i.product_id)).size !== data.items.length) return fail('Check your cart.');
+          let rows, stock;
+          try {
+            [rows, stock] = await Promise.all([products(), availableStock()]);
+          } catch {
+            return fail('Live inventory is unavailable. Please retry your practice order.', 503);
+          }
           const lines = [];
           for (const item of data.items) {
             const product = rows.find(row => row.id === item.product_id);
             if (!product || product.price == null || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 ||
-                balance(ledger, product.id) < item.quantity) return fail('The available quantity has changed.', 409);
+                balance(ledger, stock, product.id) < item.quantity) return fail('The available quantity has changed.', 409);
             lines.push({id:crypto.randomUUID(), product:product.id, name:product.name, price:product.price, quantity:item.quantity});
           }
           sale = {id:crypto.randomUUID(), code:crypto.randomUUID(), request:data.requestId, lines};

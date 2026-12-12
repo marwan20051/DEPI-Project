@@ -26,7 +26,7 @@ const apiRequest = window.medflowPagesRequest || window.fetch.bind(window);
 const demoCheckout = !!window.medflowPagesRequest || location.pathname === '/demo';
 if (demoCheckout) {
   document.querySelector('.hero-copy p').textContent = window.medflowPagesRequest
-    ? 'Explore Bright Care products. Practice orders and returns are saved in this browser.'
+    ? 'Browse live Bright Care stock. Practice orders and returns are saved in this browser.'
     : 'Explore Bright Care products, place a practice order, and get a receipt.';
   document.querySelector('#cart h2').textContent = 'Your demo cart';
 }
